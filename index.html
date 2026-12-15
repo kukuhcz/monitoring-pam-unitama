@@ -1,0 +1,3009 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pemantauan PAM - PT. Unitama Sari Mas</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js untuk Grafik Interaktif -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- SheetJS (xlsx) untuk Baca & Unduh Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <!-- html2canvas & jsPDF untuk Unduh Laporan PDF Data + Grafik -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        pam: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f4f7fa;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar untuk tabel responsif */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Styling khusus area cetak/PDF tersembunyi agar rendering tajam */
+        #pdf-report-template {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 1000px;
+            background: #ffffff;
+            color: #0f172a;
+            padding: 36px;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container (Pengganti alert()) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- LAYAR LOGIN WAJIB SEBELUM MASUK DASHBOARD -->
+    <section id="login-screen" class="min-h-screen w-full bg-[#f8fafc] flex items-center justify-center px-4 py-10">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-200/90 p-7 sm:p-9">
+            <!-- Emblem / Logo Unitama -->
+            <div class="mb-5">
+                <div class="inline-flex flex-col select-none">
+                    <div class="flex items-end gap-2">
+                        <!-- Simbol pita biru & merah bergaris sejajar khas Unitama -->
+                        <svg class="w-16 h-12 shrink-0" viewBox="0 0 92 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Simbol Logo PT Unitama Sari Mas">
+                            <!-- Garis pita biru sisi kiri -->
+                            <path d="M12 14C9 28 11 43 22 49C26 51 30 50 32 46" stroke="#1d3588" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M18 11C15 27 17 42 27 48C31 50 34 49 36 45" stroke="#1d3588" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M24 8C21 26 23 41 32 47C35 49 38 48 40 44" stroke="#1d3588" stroke-width="2.6" stroke-linecap="round"/>
+                            <!-- Garis pita merah sisi kanan melengkung ke atas -->
+                            <path d="M36 41C42 35 50 28 54 10" stroke="#e11d2a" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M38 44C45 38 54 31 59 8" stroke="#e11d2a" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M40 47C48 41 58 34 64 6" stroke="#e11d2a" stroke-width="2.6" stroke-linecap="round"/>
+                            <!-- Bayangan garis abu-abu di bagian bawah -->
+                            <path d="M34 51C46 53 60 51 67 44C70 41 68 38 62 37" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M38 54C50 56 64 53 71 46" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span class="font-sans font-bold text-[26px] leading-none tracking-tight text-[#e11d2a] pb-0.5">unitama</span>
+                    </div>
+                    <span class="text-[10px] font-extrabold tracking-[0.04em] text-[#1d3588] uppercase mt-1 pl-1">PT. UNITAMA SARI MAS</span>
+                </div>
+            </div>
+
+            <!-- Judul & Subjudul -->
+            <div class="mb-6">
+                <h1 class="font-display text-2xl sm:text-[28px] font-extrabold text-slate-900 tracking-tight leading-snug">
+                    Monitoring Air PAM
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">
+                    PT Unitama Sarimas · GA Department
+                </p>
+            </div>
+
+            <!-- Form Login -->
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label for="login-nik" class="block text-sm font-semibold text-slate-800 mb-1.5">NIK</label>
+                    <input
+                        type="text"
+                        id="login-nik"
+                        required
+                        autocomplete="username"
+                        placeholder="Masukkan NIK"
+                        class="w-full px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-700 focus:border-blue-700 outline-none transition"
+                    >
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-sm font-semibold text-slate-800 mb-1.5">Password</label>
+                    <input
+                        type="password"
+                        id="login-password"
+                        required
+                        autocomplete="current-password"
+                        placeholder="Masukkan password"
+                        class="w-full px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-700 focus:border-blue-700 outline-none transition"
+                    >
+                </div>
+
+                <p id="login-error-msg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+
+                <button
+                    type="submit"
+                    class="w-full mt-2 py-3.5 px-5 bg-[#004aad] hover:bg-[#003b8a] active:scale-[0.99] text-white font-display font-bold text-sm sm:text-base rounded-xl shadow-md transition cursor-pointer"
+                >
+                    Masuk Aplikasi
+                </button>
+            </form>
+
+            <!-- Opsi Masuk Akun Publik (Lihat Saja / Read-Only) -->
+            <div class="mt-5 pt-5 border-t border-slate-100">
+                <button
+                    type="button"
+                    onclick="handlePublicLogin()"
+                    class="w-full py-3 px-4 bg-slate-100 hover:bg-slate-200/80 active:scale-[0.99] text-slate-700 font-semibold text-xs sm:text-sm rounded-xl border border-slate-200/90 flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                    <i data-lucide="eye" class="w-4 h-4 text-sky-600"></i>
+                    <span>Masuk sebagai Publik (Lihat Saja)</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- WRAPPER APLIKASI UTAMA (Tersembunyi sampai login berhasil) -->
+    <div id="app-wrapper" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Navigation & Header Info Pelanggan -->
+    <header class="bg-gradient-to-r from-pam-900 via-pam-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                
+                <!-- Brand & Info Unit -->
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="bg-white/15 backdrop-blur-md p-3 rounded-2xl border border-white/20 shrink-0 shadow-inner">
+                        <i data-lucide="droplets" class="w-7 h-7 text-sky-300"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider bg-sky-500/30 text-sky-100 px-2.5 py-0.5 rounded-full border border-sky-300/30">
+                                Monitoring Utilitas Air
+                            </span>
+                            <span id="cloud-sync-pill" class="text-[11px] font-semibold bg-emerald-400/20 text-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300/30">
+                        Single App · Penyimpanan Permanen Aktif
+                    </span>
+                    <span id="header-period-badge" class="text-xs text-sky-200 font-medium">
+                        Periode: 26 Okt – 26 Nov 2026
+                    </span>
+                </div>
+                <h1 id="display-company" class="font-display text-lg sm:text-2xl font-bold tracking-tight text-white mt-0.5">
+                    PT. Unitama Sari Mas
+                </h1>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-sky-100/90 mt-1">
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-300"></i>
+                                Area: <strong id="display-location" class="font-semibold text-white">Parkiran Mobil</strong>
+                            </span>
+                            <span class="hidden sm:inline text-sky-400">•</span>
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="hash" class="w-3.5 h-3.5 text-sky-300"></i>
+                                No. Pelanggan: <strong id="display-customer-id" class="font-mono font-semibold text-white">000106692</strong>
+                            </span>
+                            <span class="hidden sm:inline text-sky-400">•</span>
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="gauge" class="w-3.5 h-3.5 text-sky-300"></i>
+                                Batas Normal: <strong id="display-max-limit" class="font-semibold text-amber-300">3.50 m³/hari</strong>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons (Mobile & Desktop Friendly) -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <!-- Badge Indikator Mode Publik (Muncul saat login publik) -->
+                    <span id="public-readonly-badge" class="hidden inline-flex items-center gap-1.5 bg-amber-400/20 text-amber-100 border border-amber-300/40 font-semibold text-xs px-3 py-2 rounded-xl">
+                        <i data-lucide="eye" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span>Mode Publik (Lihat Saja)</span>
+                    </span>
+
+                    <button id="btn-add-meter" onclick="openAddModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Catat Meteran</span>
+                    </button>
+
+                    <!-- Dropdown Unduh Laporan -->
+                    <div class="relative flex-1 sm:flex-none" id="download-dropdown-wrapper">
+                        <button onclick="toggleDownloadMenu()" class="w-full inline-flex items-center justify-center gap-2 bg-white text-pam-900 hover:bg-sky-50 active:scale-[0.99] font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4 text-pam-700"></i>
+                            <span>Unduh Laporan</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
+                        </button>
+                        
+                        <div id="download-menu" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200/80 py-2 z-40 text-slate-800">
+                            <div class="px-3.5 py-1.5 border-b border-slate-100">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pilih Format Laporan</p>
+                            </div>
+                            <button onclick="downloadPDFReport()" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-start gap-3 transition cursor-pointer">
+                                <div class="p-2 bg-rose-100 text-rose-600 rounded-lg shrink-0 mt-0.5">
+                                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">Laporan PDF Lengkap</p>
+                                    <p class="text-xs text-slate-500">Data tabel & grafik visual</p>
+                                </div>
+                            </button>
+                            <button onclick="downloadExcelReport()" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-start gap-3 transition cursor-pointer">
+                                <div class="p-2 bg-emerald-100 text-emerald-600 rounded-lg shrink-0 mt-0.5">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">Rekap Excel (.xlsx)</p>
+                                    <p class="text-xs text-slate-500">Format spreadsheet terstruktur</p>
+                                </div>
+                            </button>
+                            <button onclick="downloadCSVReport()" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-start gap-3 transition cursor-pointer">
+                                <div class="p-2 bg-sky-100 text-sky-600 rounded-lg shrink-0 mt-0.5">
+                                    <i data-lucide="table" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">Data Mentah (.csv)</p>
+                                    <p class="text-xs text-slate-500">Untuk olah data sistem lain</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Upload Excel -->
+                    <label id="btn-upload-excel" for="excel-upload-input" class="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/25 font-medium text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer" title="Unggah file Excel PAM (.xlsx)">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">Unggah Excel</span>
+                    </label>
+                    <input type="file" id="excel-upload-input" accept=".xlsx,.xls" class="hidden" onchange="handleExcelUpload(event)">
+
+                    <!-- Tombol Reset Data Asli -->
+                    <button id="btn-reset-data" onclick="openResetModal()" class="inline-flex items-center justify-center p-2.5 bg-white/10 hover:bg-white/20 text-sky-100 border border-white/20 rounded-xl transition cursor-pointer" title="Reset ke Data Excel Asli">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Tombol Keluar / Logout -->
+                    <button onclick="handleLogout()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-300/30 font-semibold text-xs sm:text-sm rounded-xl transition cursor-pointer" title="Keluar dari Aplikasi">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span id="btn-logout-label" class="hidden sm:inline">Keluar</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Bilah Status Sistem Penyimpanan Otomatis (Auto-Save) -->
+        <div id="web-quick-status" class="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs text-slate-600">
+            <div class="flex items-center gap-2.5">
+                <span id="autosave-pulse-dot" class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 font-bold shrink-0">
+                    <i data-lucide="cloud-check" class="w-3.5 h-3.5"></i>
+                </span>
+                <div>
+                    <span class="font-semibold text-slate-800">Sistem Penyimpanan Otomatis Aktif</span>
+                    <span class="hidden md:inline text-slate-500"> — Setiap perubahan langsung tersimpan otomatis ke Cloud & penyimpanan browser tanpa perlu simpan manual.</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <span id="web-last-updated" class="font-mono text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg">Menghubungkan penyimpanan otomatis...</span>
+                <button type="button" onclick="triggerManualSyncNow()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200 transition cursor-pointer" title="Sinkronkan ulang sekarang">
+                    <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                    <span>Sinkron</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Selector Periode Siklus 26 - 26 untuk Metrik Utama, Grafik & Tagihan -->
+        <section class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:px-5 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="p-2 bg-sky-50 text-sky-700 rounded-xl shrink-0">
+                    <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-slate-900">Filter Periode Siklus Tagihan (26 – 26)</span>
+                        <span id="active-cycle-range-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">
+                            26 Okt – 26 Nov 2026
+                        </span>
+                    </div>
+                    <p id="active-cycle-subtitle" class="text-xs text-slate-500 mt-0.5">
+                        Total pemakaian, rata-rata harian, estimasi tagihan progresif, grafik & log otomatis mengikuti siklus terpilih.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 w-full md:w-auto">
+                <button type="button" onclick="stepCycleSelection(-1)" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Periode Sebelumnya">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <select id="cycle-period-select" onchange="handleCycleChange(this.value)" class="flex-1 md:min-w-[250px] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none cursor-pointer">
+                    <!-- Diisi dinamis oleh JS -->
+                </select>
+                <button type="button" onclick="stepCycleSelection(1)" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Periode Berikutnya">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Banner Peringatan Kebocoran (Muncul Dinamis Jika Ada Pemakaian > 3.50 m3) -->
+        <div id="leak-alert-banner" class="hidden bg-rose-50 border-l-4 border-rose-500 rounded-2xl p-4 shadow-sm flex items-start gap-3.5">
+            <div class="p-2 bg-rose-100 text-rose-600 rounded-xl shrink-0">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="text-sm font-bold text-rose-900">Peringatan Deteksi Dini Kebocoran / Pemakaian Berlebih!</h3>
+                <p id="leak-alert-text" class="text-xs sm:text-sm text-rose-700 mt-0.5">
+                    Terdapat pencatatan pemakaian harian yang melampaui batas normal 3.50 m³/hari. Segera periksa instalasi pipa area Parkiran Mobil.
+                </p>
+            </div>
+        </div>
+
+        <!-- 4 Kartu Ringkasan KPI -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- KPI 1: Total Pemakaian Air -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pemakaian Air</span>
+                    <div class="p-2.5 bg-sky-50 text-sky-600 rounded-xl">
+                        <i data-lucide="waves" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <h2 id="kpi-total-usage" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">23.70 m³</h2>
+                    <span id="kpi-total-liters" class="text-xs font-medium text-slate-500">(2.370 selisih)</span>
+                </div>
+                <p id="kpi-active-days" class="text-xs text-slate-500 mt-2 flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-sky-500"></span>
+                    Akumulasi dari 8 hari aktif pencatatan
+                </p>
+            </div>
+
+            <!-- KPI 2: Rata-rata Harian -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rata-Rata Harian</span>
+                    <div class="p-2.5 bg-teal-50 text-teal-600 rounded-xl">
+                        <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <h2 id="kpi-avg-usage" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">2.96 m³</h2>
+                    <span class="text-xs font-medium text-slate-500">/ hari aktif</span>
+                </div>
+                <div class="mt-2">
+                    <div class="flex justify-between text-[11px] font-medium mb-1">
+                        <span class="text-slate-500">Rasio vs Batas 3.50 m³</span>
+                        <span id="kpi-avg-pct" class="text-teal-700 font-semibold">84.6%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                        <div id="kpi-avg-bar" class="bg-teal-500 h-1.5 rounded-full transition-all duration-500" style="width: 84.6%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI 3: Total Estimasi Biaya PAM -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Estimasi Tagihan PAM</span>
+                    <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <h2 id="kpi-total-cost" class="font-display text-2xl sm:text-3xl font-extrabold text-indigo-950">Rp 379.550</h2>
+                </div>
+                <p id="kpi-tier-summary" class="text-xs text-slate-500 mt-2 flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-indigo-500"></span>
+                    Tarif Progresif 3 Golongan (Tier 1–3)
+                </p>
+            </div>
+
+            <!-- KPI 4: Status Kebocoran & Fisik Meteran -->
+            <div id="kpi-status-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status & Deteksi Dini</span>
+                    <div id="kpi-status-icon-wrap" class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i id="kpi-status-icon" data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center gap-2">
+                    <h2 id="kpi-status-title" class="font-display text-2xl sm:text-2xl font-extrabold text-emerald-700">Normal / Baik</h2>
+                </div>
+                <p id="kpi-status-desc" class="text-xs text-slate-600 mt-2">
+                    Stand akhir: <strong class="font-mono text-slate-800" id="kpi-last-stand">416.019</strong> • Tidak ada anomali
+                </p>
+            </div>
+        </section>
+
+        <!-- Bagian Visualisasi Grafik (3 Grafik Interaktif) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            <!-- Grafik 1: Tren Pemakaian Harian vs Batas Normal (7 Kolom) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-base sm:text-lg font-bold text-slate-900">Tren Pemakaian Air Harian (m³)</h3>
+                        <p class="text-xs text-slate-500">Perbandingan pemakaian harian terhadap batas normal maksimal (3.50 m³/hari)</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="inline-flex items-center gap-1.5 text-slate-600">
+                            <span class="w-3 h-3 rounded-sm bg-sky-500"></span> Normal
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-slate-600">
+                            <span class="w-3 h-3 rounded-sm bg-rose-500"></span> Over Limit
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-slate-600">
+                            <span class="w-3 h-0.5 bg-amber-500 border-t-2 border-dashed border-amber-500"></span> Batas 3.50 m³
+                        </span>
+                    </div>
+                </div>
+                <div class="relative w-full h-64 sm:h-72">
+                    <canvas id="dailyUsageChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Grafik 2: Breakdown Simulasi Biaya Progresif (5 Kolom) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col">
+                <div class="mb-4">
+                    <h3 class="font-display text-base sm:text-lg font-bold text-slate-900">Komposisi Biaya Tarif Progresif</h3>
+                    <p class="text-xs text-slate-500">Distribusi tagihan berdasarkan 3 lapisan blok konsumsi air</p>
+                </div>
+                <div class="relative w-full h-52 sm:h-56 flex items-center justify-center">
+                    <canvas id="costBreakdownChart"></canvas>
+                </div>
+                <div id="tier-legend-cards" class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 text-center">
+                    <!-- Diisi dinamis oleh JS -->
+                </div>
+            </div>
+
+            <!-- Grafik 3: Tren Kenaikan Stand Meteran Kumulatif (12 Kolom) -->
+            <div class="lg:col-span-12 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-base sm:text-lg font-bold text-slate-900">Grafik Akumulasi Angka Stand Meteran PAM</h3>
+                        <p class="text-xs text-slate-500">Pergerakan angka stand meter fisik dari awal periode hingga pencatatan terakhir</p>
+                    </div>
+                    <span id="stand-range-badge" class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold bg-slate-100 text-slate-700 px-3 py-1 rounded-lg">
+                        413.649 → 416.019
+                    </span>
+                </div>
+                <div class="relative w-full h-56 sm:h-64">
+                    <canvas id="meterStandChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Bagian History Pemakaian Bulanan (Siklus Tanggal 26 s/d Tanggal 26 Bulan Berikutnya) -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="p-2.5 bg-sky-50 text-sky-600 rounded-xl shrink-0">
+                        <i data-lucide="calendar-range" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display text-base sm:text-lg font-bold text-slate-900">History Pemakaian Bulanan</h3>
+                        <p class="text-xs text-slate-500">Rekap siklus periode tanggal 26 bulan sebelumnya s/d tanggal 26 bulan berikutnya</p>
+                    </div>
+                </div>
+                <span class="self-start sm:self-auto inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200/80">
+                    Siklus 26 &rarr; 26
+                </span>
+            </div>
+
+            <div class="p-5">
+                <div id="monthly-cycle-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Diisi dinamis oleh JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Bagian Tabel Log Pencatatan Harian & Rincian Tarif Progresif -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            <!-- Tabel Log Pencatatan Harian (8 Kolom) -->
+            <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden flex flex-col">
+                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="font-display text-base sm:text-lg font-bold text-slate-900">Log Pencatatan Meteran Harian</h3>
+                        <p class="text-xs text-slate-500">Rumus Excel: Pemakaian (m³) = Selisih Stand Meter ÷ 100</p>
+                    </div>
+                    
+                    <!-- Filter Status -->
+                    <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <button onclick="setFilter('all')" id="filter-all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition cursor-pointer">
+                            Semua
+                        </button>
+                        <button onclick="setFilter('normal')" id="filter-normal" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            Normal
+                        </button>
+                        <button onclick="setFilter('leak')" id="filter-leak" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            Over Limit
+                        </button>
+                        <button onclick="setFilter('holiday')" id="filter-holiday" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            Libur
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="py-3 px-4">Tanggal</th>
+                                <th class="py-3 px-3">Jam</th>
+                                <th class="py-3 px-3 text-right">Stand Meter</th>
+                                <th class="py-3 px-3 text-right">Selisih (ℓ)</th>
+                                <th class="py-3 px-3 text-right">Pemakaian (m³)</th>
+                                <th class="py-3 px-3 text-center">Kondisi</th>
+                                <th class="py-3 px-3 text-center">Status</th>
+                                <th id="th-action-col" class="py-3 px-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                            <!-- Diisi dinamis oleh JS -->
+                        </tbody>
+                        <tfoot id="logs-table-foot" class="bg-sky-50/70 border-t-2 border-sky-200 font-bold text-slate-900 text-xs sm:text-sm">
+                            <!-- Total Baris -->
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Panel Rincian Tarif Progresif (4 Kolom) -->
+            <div class="lg:col-span-4 space-y-5">
+                
+                <!-- Kartu Simulasi Tarif Progresif -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+                            <i data-lucide="calculator" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-base font-bold text-slate-900">Rincian Tarif Progresif</h3>
+                            <p class="text-[11px] text-slate-500">Perhitungan otomatis per blok pemakaian</p>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                                <tr>
+                                    <th class="py-2.5 px-3">Blok / Tier</th>
+                                    <th class="py-2.5 px-2 text-right">Tarif/m³</th>
+                                    <th class="py-2.5 px-2 text-right">Vol</th>
+                                    <th class="py-2.5 px-3 text-right">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tariff-table-body" class="divide-y divide-slate-100">
+                                <!-- Diisi dinamis oleh JS -->
+                            </tbody>
+                            <tfoot class="bg-indigo-50/80 font-bold text-indigo-950 border-t border-indigo-200">
+                                <tr>
+                                    <td colspan="2" class="py-2.5 px-3">TOTAL TAGIHAN</td>
+                                    <td id="tariff-total-vol" class="py-2.5 px-2 text-right font-mono">23.70</td>
+                                    <td id="tariff-total-rp" class="py-2.5 px-3 text-right font-mono">Rp 379.550</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>© 2026 <strong>PT. Unitama Sari Mas</strong> — Sistem Pemantauan Meteran Air PAM (Area Parkiran Mobil)</p>
+            <p id="active-user-footer">Pengguna aktif: GA Department</p>
+        </div>
+    </footer>
+
+    </div> <!-- End #app-wrapper -->
+
+    <!-- MODAL: Tambah / Edit Catatan Meteran -->
+    <div id="record-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div class="bg-gradient-to-r from-pam-800 to-teal-700 px-5 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="clipboard-edit" class="w-5 h-5 text-sky-200"></i>
+                    <h3 id="modal-title" class="font-display font-bold text-base">Tambah Catatan Meteran Baru</h3>
+                </div>
+                <button onclick="closeAddModal()" class="p-1 hover:bg-white/20 rounded-lg transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="record-form" onsubmit="handleSaveRecord(event)" class="p-5 space-y-4">
+                <input type="hidden" id="edit-record-index" value="-1">
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Pencatatan</label>
+                        <input type="date" id="input-date" required oninput="updateLivePreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Catat</label>
+                        <input type="text" id="input-time" placeholder="09.00" value="09.00" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Toggle Hari Libur / Tidak Dicatat -->
+                <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-800">Hari Libur / Tidak Dicatat</p>
+                        <p class="text-[11px] text-slate-500">Aktifkan jika meteran tidak dibaca pada tanggal ini</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="input-holiday" onchange="toggleHolidayInput()" class="sr-only peer">
+                        <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-600"></div>
+                    </label>
+                </div>
+
+                <div id="stand-input-group">
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-semibold text-slate-700">Angka Stand Meteran Baru</label>
+                        <span id="prev-stand-hint" class="text-[11px] font-mono text-sky-700 font-semibold">Stand sebelumnya: 416019</span>
+                    </div>
+                    <input type="number" id="input-stand" step="1" placeholder="Contoh: 416310" oninput="updateLivePreview()" class="w-full px-3.5 py-2.5 text-base font-mono font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                    
+                    <!-- Live Kalkulasi Selisih & Pemakaian -->
+                    <div id="live-calc-box" class="mt-2.5 p-3 rounded-xl bg-sky-50 border border-sky-200/80 flex items-center justify-between text-xs">
+                        <div>
+                            <span class="text-slate-500 block">Selisih Stand (ℓ):</span>
+                            <strong id="preview-diff" class="font-mono text-sm text-slate-800">0</strong>
+                        </div>
+                        <div class="text-center">
+                            <span class="text-slate-500 block">Pemakaian (m³):</span>
+                            <strong id="preview-m3" class="font-mono text-sm text-sky-700">0.00 m³</strong>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-500 block">Status Batas:</span>
+                            <span id="preview-status-badge" class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Normal</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kondisi Fisik Meteran</label>
+                    <select id="input-condition" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none bg-white">
+                        <option value="Baik">Baik (Segel Utuh & Kaca Jernih)</option>
+                        <option value="Berembun">Berembun / Kaca Buram</option>
+                        <option value="Perlu Pengecekan">Perlu Pengecekan Teknisi</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-sm transition cursor-pointer">
+                        Simpan Catatan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Konfirmasi Reset Data Asli (Pengganti confirm()) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-200">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="p-2.5 bg-amber-100 rounded-xl">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                </div>
+                <h3 class="font-display font-bold text-base text-slate-900">Reset ke Data Excel Asli?</h3>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Seluruh perubahan manual akan dikembalikan ke data awal file <strong>Total_biaya_PAM.xlsx</strong> (PT. Unitama Sari Mas, periode Nov – Des 2026).
+            </p>
+            <div class="flex items-center justify-end gap-2 mt-5">
+                <button onclick="closeResetModal()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
+                    Batal
+                </button>
+                <button onclick="confirmResetData()" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl transition cursor-pointer">
+                    Ya, Reset Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEMPLATE LAPORAN PDF TERSEMBUNYI (Dirender ke PDF dengan Grafik & Tabel Lengkap) -->
+    <div id="pdf-report-template">
+        <!-- Kop Laporan Resmi -->
+        <div style="border-bottom: 3px solid #0369a1; padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <p style="font-size: 11px; font-weight: 700; color: #0284c7; text-transform: uppercase; letter-spacing: 1px; margin: 0;">Laporan Pemantauan & Rekapitulasi Utilitas Air</p>
+                <h1 id="pdf-company" style="font-size: 22px; font-weight: 800; color: #0f172a; margin: 4px 0;">PT. Unitama Sari Mas</h1>
+                <p style="font-size: 12px; color: #475569; margin: 0;">
+                    Lokasi Meteran: <strong id="pdf-location">Parkiran Mobil</strong> &nbsp;|&nbsp; 
+                    No. Pelanggan PAM: <strong id="pdf-cust-id">000106692</strong> &nbsp;|&nbsp;
+                    Batas Maks. Normal: <strong>3.50 m³/hari</strong>
+                </p>
+            </div>
+            <div style="text-align: right; font-size: 11px; color: #64748b;">
+                <p style="margin: 0; font-weight: 600; color: #0f172a;">Tanggal Cetak Laporan:</p>
+                <p id="pdf-print-date" style="margin: 2px 0 0 0;">04 Desember 2026</p>
+            </div>
+        </div>
+
+        <!-- Ringkasan 4 KPI dalam PDF -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px;">
+            <div style="background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px;">
+                <div style="font-size: 10px; font-weight: 700; color: #0369a1; text-transform: uppercase;">Total Pemakaian Air</div>
+                <div id="pdf-kpi-usage" style="font-size: 18px; font-weight: 800; color: #0c4a6e; margin-top: 4px;">23.70 m³</div>
+            </div>
+            <div style="background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 10px; padding: 12px;">
+                <div style="font-size: 10px; font-weight: 700; color: #0f766e; text-transform: uppercase;">Rata-Rata Harian</div>
+                <div id="pdf-kpi-avg" style="font-size: 18px; font-weight: 800; color: #115e59; margin-top: 4px;">2.96 m³/hari</div>
+            </div>
+            <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 10px; padding: 12px;">
+                <div style="font-size: 10px; font-weight: 700; color: #4338ca; text-transform: uppercase;">Total Estimasi Biaya</div>
+                <div id="pdf-kpi-cost" style="font-size: 18px; font-weight: 800; color: #312e81; margin-top: 4px;">Rp 379.550</div>
+            </div>
+            <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px;">
+                <div style="font-size: 10px; font-weight: 700; color: #047857; text-transform: uppercase;">Status Kebocoran</div>
+                <div id="pdf-kpi-status" style="font-size: 16px; font-weight: 800; color: #065f46; margin-top: 4px;">Normal / Baik</div>
+            </div>
+        </div>
+
+        <!-- Visualisasi Grafik dalam PDF -->
+        <div style="display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; margin-bottom: 18px;">
+            <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px;">
+                <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Grafik Tren Pemakaian Harian (m³) vs Batas Normal (3.50 m³)</div>
+                <img id="pdf-chart-daily-img" src="" alt="Grafik Harian" style="width: 100%; height: 185px; object-fit: contain;">
+            </div>
+            <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px;">
+                <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">Breakdown Biaya Tarif Progresif PAM</div>
+                <img id="pdf-chart-cost-img" src="" alt="Grafik Biaya" style="width: 100%; height: 185px; object-fit: contain;">
+            </div>
+        </div>
+
+        <!-- Tabel Log Harian dalam PDF -->
+        <div style="margin-bottom: 18px;">
+            <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Tabel Log Pencatatan Harian Meteran Air PAM</div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                <thead>
+                    <tr style="background: #0369a1; color: #ffffff;">
+                        <th style="padding: 7px 8px; border: 1px solid #0369a1; text-align: left;">No</th>
+                        <th style="padding: 7px 8px; border: 1px solid #0369a1; text-align: left;">Tanggal</th>
+                        <th style="padding: 7px 8px; border: 1px solid #0369a1; text-align: center;">Jam</th>
+                        <th style="padding: 7px 8px; border: 1px solid #0369a1; text-align: right;">Stand Meter</th>
+                        <th style="padding: 7px 8px; border: 1px solid #0369a1; text-align: right;">Selisih (ℓ)</th>
+                        <th style="padding: 7px 8px; border: 1px solid #0369a1; text-align: right;">Pemakaian (m³)</th>
+                        <th style="padding: 7px 8px; border: 1px solid #0369a1; text-align: center;">Kondisi</th>
+                        <th style="padding: 7px 8px; border: 1px solid #0369a1; text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="pdf-logs-tbody">
+                    <!-- Diisi dinamis saat cetak PDF -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Tabel History Pemakaian Bulanan (Siklus 26 -> 26) dalam PDF -->
+        <div style="margin-bottom: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span style="font-size: 12px; font-weight: 700; color: #0f172a;">History Pemakaian Bulanan (Rekap Siklus Tanggal 26 s/d Tanggal 26 Bulan Berikutnya)</span>
+                <span style="font-size: 10px; font-weight: 700; color: #0369a1; background: #e0f2fe; padding: 2px 8px; border-radius: 999px; border: 1px solid #bae6fd;">Siklus 26 → 26</span>
+            </div>
+            <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                <thead>
+                    <tr style="background: #0c4a6e; color: #ffffff;">
+                        <th style="padding: 6px 8px; border: 1px solid #0c4a6e; text-align: left;">Periode Siklus</th>
+                        <th style="padding: 6px 8px; border: 1px solid #0c4a6e; text-align: left;">Rentang Tanggal</th>
+                        <th style="padding: 6px 8px; border: 1px solid #0c4a6e; text-align: right;">Stand Awal → Akhir</th>
+                        <th style="padding: 6px 8px; border: 1px solid #0c4a6e; text-align: right;">Selisih (ℓ)</th>
+                        <th style="padding: 6px 8px; border: 1px solid #0c4a6e; text-align: right;">Pemakaian (m³)</th>
+                        <th style="padding: 6px 8px; border: 1px solid #0c4a6e; text-align: right;">Rata-rata/Hr</th>
+                        <th style="padding: 6px 8px; border: 1px solid #0c4a6e; text-align: right;">Estimasi Biaya</th>
+                        <th style="padding: 6px 8px; border: 1px solid #0c4a6e; text-align: center;">Status</th>
+                    </tr>
+                </thead>
+                <tbody id="pdf-monthly-cycles-tbody">
+                    <!-- Diisi dinamis saat cetak PDF -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Rincian Tarif Progresif -->
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: start;">
+            <div>
+                <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">Simulasi Perhitungan Biaya Progresif</div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 11px;">
+                    <thead>
+                        <tr style="background: #f1f5f9; color: #334155;">
+                            <th style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: left;">Blok Pemakaian</th>
+                            <th style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: right;">Tarif / m³</th>
+                            <th style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: right;">Volume (m³)</th>
+                            <th style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: right;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pdf-tariff-tbody">
+                        <!-- Diisi dinamis -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // 1. DATA DEFAULT LENGKAP DARI FILE EXCEL 'Total_biaya_PAM.xlsx'
+        // =========================================================================
+        const DEFAULT_METADATA = {
+            company: "PT. Unitama Sari Mas",
+            location: "Parkiran Mobil",
+            customerId: "000106692",
+            maxNormalDaily: 3.50,
+            tariffs: [
+                { id: 1, label: "1 – 10 m³", min: 0, max: 10, rate: 12500 },
+                { id: 2, label: ">10 – 20 m³", min: 10, max: 20, rate: 17500 },
+                { id: 3, label: ">20 m³", min: 20, max: Infinity, rate: 21500 }
+            ]
+        };
+
+        // Data Log Harian Asli (24/11/2026 s/d 04/12/2026) sesuai prompt & rumus Excel asli
+        const DEFAULT_RECORDS = [
+            { date: "2026-11-24", time: "08.47", stand: 413649, condition: "Baik", isHoliday: false, note: "Stand awal periode" },
+            { date: "2026-11-25", time: "08.48", stand: 413937, condition: "Baik", isHoliday: false, note: "" },
+            { date: "2026-11-26", time: "09.52", stand: 414241, condition: "Baik", isHoliday: false, note: "" },
+            { date: "2026-11-27", time: "08.58", stand: 414549, condition: "Baik", isHoliday: false, note: "" },
+            { date: "2026-11-28", time: "-",     stand: null,   condition: "Baik", isHoliday: true,  note: "Hari libur / tidak dicatat" },
+            { date: "2026-11-29", time: "-",     stand: null,   condition: "Baik", isHoliday: true,  note: "Hari libur / tidak dicatat" },
+            { date: "2026-11-30", time: "08.59", stand: 414884, condition: "Baik", isHoliday: false, note: "" },
+            { date: "2026-12-01", time: "08.48", stand: 415196, condition: "Baik", isHoliday: false, note: "" },
+            { date: "2026-12-02", time: "09.04", stand: 415491, condition: "Baik", isHoliday: false, note: "" },
+            { date: "2026-12-03", time: "08.59", stand: 415787, condition: "Baik", isHoliday: false, note: "" },
+            { date: "2026-12-04", time: "09.00", stand: 416019, condition: "Baik", isHoliday: false, note: "" }
+        ];
+
+        const AUTH_SESSION_KEY = "pam_dashboard_auth_session_v1";
+        const LOCAL_STORAGE_DATA_KEY = "pam_unitama_permanent_data_v1";
+        const IDB_DB_NAME = "pam_unitama_autosave_db";
+        const IDB_STORE_NAME = "app_snapshots";
+        const IDB_RECORD_KEY = "latest_state";
+        const WINDOW_NAME_PREFIX = "PAM_STATE_V3:";
+        const URL_HASH_PREFIX = "#data=";
+
+        // Akun resmi GA Department untuk akses masuk aplikasi (berbasis NIK)
+        const ALLOWED_ACCOUNTS = [
+            { nik: "4318", password: "user", role: "GA Department" },
+            { nik: "20260102", password: "user", role: "Admin GA" }
+        ];
+
+        // State Aplikasi
+        let appState = {
+            metadata: JSON.parse(JSON.stringify(DEFAULT_METADATA)),
+            records: JSON.parse(JSON.stringify(DEFAULT_RECORDS)),
+            currentFilter: "all",
+            selectedCycleKey: "ALL", // "ALL" untuk semua data, atau "YYYY-MM" untuk siklus 26 bulan lalu -> 26 bulan ini
+            isReadOnly: false,
+            lastUpdated: null,
+            hasCustomData: false,
+            pendingCloudSync: false
+        };
+
+        // Snapshot memori aktif di sesi halaman ini (menjamin data tetap ada setelah logout/login kembali meski storage browser dibatasi)
+        let inMemoryLatestSnapshot = null;
+
+        // Referensi Instance Chart.js
+        let dailyChartInstance = null;
+        let costChartInstance = null;
+        let standChartInstance = null;
+
+        // Referensi Database Cloud (Firestore) agar data persisten lintas sesi & login
+        let db = null;
+        let auth = null;
+        let currentCloudUser = null;
+        let cloudDocRef = null;
+        let isApplyingRemoteSnapshot = false;
+        let autoSaveTimer = null;
+
+        // =========================================================================
+        // 0. SISTEM PENYIMPANAN OTOMATIS MULTI-LAPIS (CLOUD FIRESTORE + INDEXEDDB + BACKUP)
+        // =========================================================================
+        function isValidSavedPayload(parsed) {
+            return !!(parsed && Array.isArray(parsed.records) && parsed.records.length > 0);
+        }
+
+        function sanitizeRecords(records) {
+            if (!Array.isArray(records)) return [];
+            return records
+                .filter(r => r && typeof r.date === "string" && r.date.trim() !== "")
+                .map(r => {
+                    const isHol = !!r.isHoliday || r.stand === null || r.stand === "" || isNaN(Number(r.stand));
+                    return {
+                        date: String(r.date).trim(),
+                        time: isHol ? "-" : String(r.time || "09.00").trim(),
+                        stand: isHol ? null : Number(r.stand),
+                        condition: String(r.condition || "Baik").trim(),
+                        isHoliday: isHol,
+                        note: isHol ? (r.note || "Hari libur / tidak dicatat") : (r.note || "")
+                    };
+                })
+                .sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function buildCurrentPayloadObj(updatedAtOverride = null) {
+            return {
+                metadata: {
+                    company: appState.metadata.company,
+                    location: appState.metadata.location,
+                    customerId: appState.metadata.customerId,
+                    maxNormalDaily: Number(appState.metadata.maxNormalDaily) || 3.50
+                },
+                selectedCycleKey: appState.selectedCycleKey || "ALL",
+                records: sanitizeRecords(appState.records),
+                updatedAt: updatedAtOverride || appState.lastUpdated || new Date().toISOString()
+            };
+        }
+
+        function getBestAvailableSnapshot(extraCandidates = []) {
+            const candidates = [];
+
+            if (isValidSavedPayload(inMemoryLatestSnapshot)) {
+                candidates.push(inMemoryLatestSnapshot);
+            }
+            if (appState.hasCustomData) {
+                candidates.push(buildCurrentPayloadObj());
+            }
+            for (const c of extraCandidates) {
+                if (isValidSavedPayload(c)) {
+                    candidates.push(c);
+                }
+            }
+
+            let newest = null;
+            let newestTs = -1;
+            for (const item of candidates) {
+                const ts = item.updatedAt ? Date.parse(item.updatedAt) || 0 : 0;
+                if (ts >= newestTs) {
+                    newestTs = ts;
+                    newest = item;
+                }
+            }
+            return newest;
+        }
+
+        function openAutoSaveIDB() {
+            return new Promise((resolve) => {
+                try {
+                    if (typeof indexedDB === "undefined") {
+                        resolve(null);
+                        return;
+                    }
+                    const req = indexedDB.open(IDB_DB_NAME, 1);
+                    req.onupgradeneeded = (ev) => {
+                        const database = ev.target.result;
+                        if (!database.objectStoreNames.contains(IDB_STORE_NAME)) {
+                            database.createObjectStore(IDB_STORE_NAME);
+                        }
+                    };
+                    req.onsuccess = (ev) => resolve(ev.target.result);
+                    req.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
+            });
+        }
+
+        async function writeIndexedDBPayload(payloadObj) {
+            try {
+                const database = await openAutoSaveIDB();
+                if (!database) return false;
+                return await new Promise((resolve) => {
+                    const tx = database.transaction(IDB_STORE_NAME, "readwrite");
+                    const store = tx.objectStore(IDB_STORE_NAME);
+                    store.put(payloadObj, IDB_RECORD_KEY);
+                    tx.oncomplete = () => resolve(true);
+                    tx.onerror = () => resolve(false);
+                });
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function readIndexedDBPayload() {
+            try {
+                const database = await openAutoSaveIDB();
+                if (!database) return null;
+                return await new Promise((resolve) => {
+                    const tx = database.transaction(IDB_STORE_NAME, "readonly");
+                    const store = tx.objectStore(IDB_STORE_NAME);
+                    const req = store.get(IDB_RECORD_KEY);
+                    req.onsuccess = () => {
+                        const res = req.result;
+                        resolve(isValidSavedPayload(res) ? res : null);
+                    };
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function readLocalStoragePayload() {
+            try {
+                const raw = window.localStorage.getItem(LOCAL_STORAGE_DATA_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                return isValidSavedPayload(parsed) ? parsed : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function writeLocalStoragePayload(payloadObj) {
+            try {
+                window.localStorage.setItem(LOCAL_STORAGE_DATA_KEY, JSON.stringify(payloadObj));
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function encodeStateToHash(payloadObj) {
+            try {
+                const jsonStr = JSON.stringify(payloadObj);
+                const utf8Bytes = new TextEncoder().encode(jsonStr);
+                let binary = "";
+                for (let i = 0; i < utf8Bytes.length; i++) {
+                    binary += String.fromCharCode(utf8Bytes[i]);
+                }
+                return URL_HASH_PREFIX + btoa(binary);
+            } catch (e) {
+                return "";
+            }
+        }
+
+        function decodeStateFromHash() {
+            try {
+                const hash = window.location.hash || "";
+                if (!hash.startsWith(URL_HASH_PREFIX)) return null;
+                const b64 = hash.slice(URL_HASH_PREFIX.length);
+                const binary = atob(b64);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) {
+                    bytes[i] = binary.charCodeAt(i);
+                }
+                const jsonStr = new TextDecoder().decode(bytes);
+                const parsed = JSON.parse(jsonStr);
+                return isValidSavedPayload(parsed) ? parsed : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function readFallbackMemoryPayload() {
+            const candidates = [];
+
+            if (isValidSavedPayload(inMemoryLatestSnapshot)) {
+                candidates.push(inMemoryLatestSnapshot);
+            }
+
+            // 1. IndexedDB (kapasitas besar & persisten)
+            const idbPayload = await readIndexedDBPayload();
+            if (idbPayload) candidates.push(idbPayload);
+
+            // 2. localStorage permanen browser
+            const lsPayload = readLocalStoragePayload();
+            if (lsPayload) candidates.push(lsPayload);
+
+            // 3. Cadangan URL Hash
+            const hashPayload = decodeStateFromHash();
+            if (hashPayload) candidates.push(hashPayload);
+
+            // 4. Cadangan window.name
+            try {
+                if (typeof window.name === "string" && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+                    const parsed = JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length));
+                    if (isValidSavedPayload(parsed)) candidates.push(parsed);
+                }
+            } catch (e) {}
+
+            return getBestAvailableSnapshot(candidates);
+        }
+
+        function applyLoadedPayload(parsed, sourceLabel = "Penyimpanan Otomatis") {
+            if (!isValidSavedPayload(parsed)) return;
+            appState.metadata = {
+                ...DEFAULT_METADATA,
+                ...(parsed.metadata || {}),
+                tariffs: DEFAULT_METADATA.tariffs
+            };
+            appState.records = sanitizeRecords(parsed.records);
+            if (parsed.selectedCycleKey) {
+                appState.selectedCycleKey = String(parsed.selectedCycleKey);
+            }
+            appState.lastUpdated = parsed.updatedAt || new Date().toISOString();
+            appState.hasCustomData = true;
+            inMemoryLatestSnapshot = buildCurrentPayloadObj(appState.lastUpdated);
+            updateSyncStatusBadge(sourceLabel, "saved");
+        }
+
+        async function initPersistentCloudStorage() {
+            // Segera pulihkan data permanen dari IndexedDB / localStorage / URL / window.name
+            const localFallback = await readFallbackMemoryPayload();
+            if (localFallback) {
+                applyLoadedPayload(localFallback, "Auto-Save Lokal");
+                syncBackupBuffers();
+            }
+
+            try {
+                if (typeof __firebase_config === "undefined") {
+                    updateSyncStatusBadge(appState.hasCustomData ? "Auto-Save Lokal Aktif" : "Auto-Save Lokal Siap", "saved");
+                    return;
+                }
+
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const appId = typeof __app_id !== "undefined" ? __app_id : "default-pam-app";
+                const fbApp = initializeApp(firebaseConfig);
+                auth = getAuth(fbApp);
+                db = getFirestore(fbApp);
+
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentCloudUser = auth.currentUser;
+                if (!currentCloudUser) {
+                    updateSyncStatusBadge("Auto-Save Lokal Aktif", "saved");
+                    return;
+                }
+
+                cloudDocRef = doc(db, "artifacts", appId, "public", "data", "pam_monitoring_state", "unitama_parkiran_mobil");
+
+                const initialSnap = await getDoc(cloudDocRef);
+                if (initialSnap.exists()) {
+                    const remoteData = initialSnap.data();
+                    if (isValidSavedPayload(remoteData)) {
+                        const remoteTs = remoteData.updatedAt ? Date.parse(remoteData.updatedAt) || 0 : 0;
+                        const currentTs = appState.lastUpdated ? Date.parse(appState.lastUpdated) || 0 : 0;
+                        if (remoteTs > currentTs || !appState.hasCustomData) {
+                            applyLoadedPayload(remoteData, "Auto-Save Cloud & Lokal");
+                            syncBackupBuffers();
+                            refreshVisibleDashboard();
+                        } else if (currentTs > remoteTs) {
+                            await persistToCloud();
+                        }
+                    }
+                } else if (appState.hasCustomData) {
+                    await persistToCloud();
+                } else {
+                    updateSyncStatusBadge("Auto-Save Cloud & Lokal", "saved");
+                }
+
+                onSnapshot(
+                    cloudDocRef,
+                    (snapshot) => {
+                        if (!snapshot.exists()) return;
+                        const remoteData = snapshot.data();
+                        if (!isValidSavedPayload(remoteData)) return;
+
+                        const remoteTs = remoteData.updatedAt ? Date.parse(remoteData.updatedAt) || 0 : 0;
+                        const currentTs = appState.lastUpdated ? Date.parse(appState.lastUpdated) || 0 : 0;
+
+                        if (remoteTs > currentTs) {
+                            isApplyingRemoteSnapshot = true;
+                            applyLoadedPayload(remoteData, "Auto-Save Cloud & Lokal");
+                            syncBackupBuffers();
+                            refreshVisibleDashboard();
+                            isApplyingRemoteSnapshot = false;
+                        }
+                    },
+                    (error) => {
+                        console.warn("Listener sinkronisasi cloud:", error);
+                        updateSyncStatusBadge("Auto-Save Lokal Aktif", "offline");
+                    }
+                );
+            } catch (err) {
+                console.warn("Inisialisasi cloud fallback ke penyimpanan lokal:", err);
+                updateSyncStatusBadge("Auto-Save Lokal Aktif", "offline");
+            }
+        }
+
+        function syncBackupBuffers() {
+            const payloadObj = buildCurrentPayloadObj();
+            inMemoryLatestSnapshot = JSON.parse(JSON.stringify(payloadObj));
+
+            // 1. Simpan otomatis ke IndexedDB (tahan banting & kapasitas besar)
+            writeIndexedDBPayload(payloadObj);
+
+            // 2. Simpan otomatis ke localStorage browser
+            writeLocalStoragePayload(payloadObj);
+
+            // 3. Simpan ke window.name
+            try {
+                window.name = WINDOW_NAME_PREFIX + JSON.stringify(payloadObj);
+            } catch (e) {}
+
+            // 4. Simpan ke URL hash
+            try {
+                const hashStr = encodeStateToHash(payloadObj);
+                if (hashStr && hashStr.length < 32000 && window.history && window.history.replaceState) {
+                    window.history.replaceState(null, "", hashStr);
+                }
+            } catch (e) {}
+        }
+
+        async function persistToCloud() {
+            if (!db || !currentCloudUser || !cloudDocRef || isApplyingRemoteSnapshot) return;
+            updateSyncStatusBadge("Menyimpan ke Cloud...", "saving");
+            try {
+                const cleanPayload = buildCurrentPayloadObj();
+                await setDoc(cloudDocRef, cleanPayload);
+                appState.pendingCloudSync = false;
+                updateSyncStatusBadge("Auto-Save Cloud & Lokal", "saved");
+            } catch (err) {
+                console.warn("Gagal menulis ke Firestore (antrean auto-sync diaktifkan):", err);
+                appState.pendingCloudSync = true;
+                updateSyncStatusBadge("Tersimpan Lokal (Menunggu Koneksi)", "offline");
+            }
+        }
+
+        function saveToStorage() {
+            const nowIso = new Date().toISOString();
+            appState.lastUpdated = nowIso;
+            appState.hasCustomData = true;
+            appState.records = sanitizeRecords(appState.records);
+
+            updateSyncStatusBadge("Menyimpan otomatis...", "saving");
+            syncBackupBuffers();
+
+            if (autoSaveTimer) clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(() => {
+                if (db && currentCloudUser) {
+                    persistToCloud();
+                } else {
+                    updateSyncStatusBadge("Auto-Save Lokal Aktif", "saved");
+                }
+            }, 250);
+        }
+
+        async function triggerManualSyncNow() {
+            syncBackupBuffers();
+            if (db && currentCloudUser) {
+                await persistToCloud();
+                showToast("Semua data berhasil disinkronkan ke Cloud & penyimpanan lokal.");
+            } else {
+                updateSyncStatusBadge("Auto-Save Lokal Aktif", "saved");
+                showToast("Cadangan penyimpanan lokal diperbarui.");
+            }
+        }
+
+        function updateSyncStatusBadge(sourceText = "Auto-Save Cloud & Lokal", statusType = "saved") {
+            const el = document.getElementById("web-last-updated");
+            const dot = document.getElementById("autosave-pulse-dot");
+            if (!el) return;
+
+            if (statusType === "saving") {
+                el.className = "font-mono text-[11px] text-amber-700 font-semibold bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg";
+                if (dot) dot.className = "inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 text-amber-700 font-bold shrink-0 animate-pulse";
+            } else if (statusType === "offline") {
+                el.className = "font-mono text-[11px] text-sky-700 font-semibold bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-lg";
+                if (dot) dot.className = "inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-100 text-sky-700 font-bold shrink-0";
+            } else {
+                el.className = "font-mono text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg";
+                if (dot) dot.className = "inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 font-bold shrink-0";
+            }
+
+            if (!appState.lastUpdated) {
+                el.textContent = `${sourceText} · Siap menyimpan otomatis`;
+                return;
+            }
+            try {
+                const dt = new Date(appState.lastUpdated);
+                const timeStr = dt.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                el.textContent = `${sourceText} · ${appState.records.length} baris (${timeStr})`;
+            } catch (e) {
+                el.textContent = `${sourceText} · ${appState.records.length} baris`;
+            }
+        }
+
+        function refreshVisibleDashboard() {
+            const appWrapper = document.getElementById("app-wrapper");
+            if (appWrapper && !appWrapper.classList.contains("hidden")) {
+                renderDashboard();
+            }
+        }
+
+        // =========================================================================
+        // 1. SISTEM LOGIN & SESI PENGGUNA (DALAM 1 APLIKASI / 1 LINK)
+        // =========================================================================
+        let activeAuthSession = null;
+
+        function safeSessionGet(key) {
+            try {
+                const v = window.sessionStorage.getItem(key);
+                if (v) return v;
+            } catch (err) {}
+            return activeAuthSession ? JSON.stringify(activeAuthSession) : null;
+        }
+
+        function safeSessionSet(key, val) {
+            try {
+                activeAuthSession = JSON.parse(val);
+            } catch (e) {}
+            try {
+                window.sessionStorage.setItem(key, val);
+            } catch (err) {}
+        }
+
+        function safeSessionRemove(key) {
+            activeAuthSession = null;
+            try {
+                window.sessionStorage.removeItem(key);
+            } catch (err) {}
+        }
+
+        function showLoginScreen(prefillNik = "") {
+            const appWrapper = document.getElementById("app-wrapper");
+            const loginScreen = document.getElementById("login-screen");
+            if (appWrapper) appWrapper.classList.add("hidden");
+            if (loginScreen) loginScreen.classList.remove("hidden");
+
+            const nikInput = document.getElementById("login-nik");
+            const passInput = document.getElementById("login-password");
+            const errBox = document.getElementById("login-error-msg");
+            if (errBox) {
+                errBox.classList.add("hidden");
+                errBox.textContent = "";
+            }
+            if (prefillNik && nikInput) nikInput.value = prefillNik;
+            if (passInput) passInput.value = "";
+            if (typeof lucide !== "undefined" && lucide.createIcons) {
+                lucide.createIcons();
+            }
+        }
+
+        async function showAppScreen(sessionData) {
+            // Prioritaskan data terbaru dari memori sesi, IndexedDB, localStorage, atau cadangan lain
+            const fallback = await readFallbackMemoryPayload();
+            const bestLocal = getBestAvailableSnapshot(fallback ? [fallback] : []);
+            if (bestLocal) {
+                applyLoadedPayload(bestLocal, "Auto-Save Lokal");
+                syncBackupBuffers();
+            }
+
+            // Tampilkan layar aplikasi segera dengan data terbaru agar tidak tertimpa render lambat
+            const loginScreen = document.getElementById("login-screen");
+            const appWrapper = document.getElementById("app-wrapper");
+            if (loginScreen) loginScreen.classList.add("hidden");
+            if (appWrapper) appWrapper.classList.remove("hidden");
+
+            const isPublic = !!(sessionData && sessionData.isPublic);
+            appState.isReadOnly = isPublic;
+
+            const btnAdd = document.getElementById("btn-add-meter");
+            const btnUpload = document.getElementById("btn-upload-excel");
+            const btnReset = document.getElementById("btn-reset-data");
+            const publicBadge = document.getElementById("public-readonly-badge");
+            const thAction = document.getElementById("th-action-col");
+            const logoutLabel = document.getElementById("btn-logout-label");
+
+            if (isPublic) {
+                if (btnAdd) btnAdd.classList.add("hidden");
+                if (btnUpload) btnUpload.classList.add("hidden");
+                if (btnReset) btnReset.classList.add("hidden");
+                if (publicBadge) publicBadge.classList.remove("hidden");
+                if (thAction) thAction.classList.add("hidden");
+                if (logoutLabel) logoutLabel.textContent = "Login Admin";
+            } else {
+                if (btnAdd) btnAdd.classList.remove("hidden");
+                if (btnUpload) btnUpload.classList.remove("hidden");
+                if (btnReset) btnReset.classList.remove("hidden");
+                if (publicBadge) publicBadge.classList.add("hidden");
+                if (thAction) thAction.classList.remove("hidden");
+                if (logoutLabel) logoutLabel.textContent = "Keluar";
+            }
+
+            const footerEl = document.getElementById("active-user-footer");
+            if (footerEl && sessionData) {
+                if (isPublic) {
+                    footerEl.textContent = "Akses Publik · Mode Lihat Saja (Read-Only)";
+                } else if (sessionData.nik) {
+                    footerEl.textContent = `Login NIK: ${sessionData.nik} (${sessionData.role || "GA Department"})`;
+                }
+            }
+
+            try {
+                renderDashboard();
+                updateSyncStatusBadge(db && currentCloudUser ? "Cloud & Lokal" : "Penyimpanan Lokal Aktif");
+            } catch (err) {
+                console.error("Gagal merender dashboard:", err);
+                showToast("Dashboard tampil dengan mode pemulihan data.", "warning");
+            }
+
+            if (typeof lucide !== "undefined" && lucide.createIcons) {
+                lucide.createIcons();
+            }
+
+            // Sinkronisasi tambahan dengan Cloud Firestore di latar belakang tanpa menimpa data lokal yang lebih baru
+            if (db && currentCloudUser && cloudDocRef) {
+                try {
+                    const snap = await getDoc(cloudDocRef);
+                    if (snap.exists()) {
+                        const remoteData = snap.data();
+                        if (isValidSavedPayload(remoteData)) {
+                            const remTs = remoteData.updatedAt ? Date.parse(remoteData.updatedAt) || 0 : 0;
+                            const curTs = appState.lastUpdated ? Date.parse(appState.lastUpdated) || 0 : 0;
+                            if (remTs > curTs) {
+                                applyLoadedPayload(remoteData, "Auto-Save Cloud & Lokal");
+                                syncBackupBuffers();
+                                refreshVisibleDashboard();
+                            } else if (curTs > remTs && appState.hasCustomData) {
+                                await persistToCloud();
+                            }
+                        }
+                    } else if (appState.hasCustomData) {
+                        await persistToCloud();
+                    }
+                } catch (e) {
+                    console.warn("Gagal sinkronisasi saat masuk layar aplikasi:", e);
+                }
+            }
+        }
+
+        function handlePublicLogin() {
+            const sessionPayload = {
+                nik: "PUBLIK",
+                role: "Publik (Lihat Saja)",
+                isPublic: true,
+                loginAt: new Date().toISOString()
+            };
+
+            safeSessionSet(AUTH_SESSION_KEY, JSON.stringify(sessionPayload));
+            showAppScreen(sessionPayload);
+            showToast("Masuk sebagai Akun Publik (Mode Lihat Saja).");
+        }
+
+        function handleLoginSubmit(event) {
+            if (event && typeof event.preventDefault === "function") {
+                event.preventDefault();
+            }
+            const nikEl = document.getElementById("login-nik");
+            const passEl = document.getElementById("login-password");
+            const errBox = document.getElementById("login-error-msg");
+
+            const nikVal = nikEl ? nikEl.value.trim() : "";
+            const passVal = passEl ? passEl.value.trim() : "";
+
+            const matchedAccount = ALLOWED_ACCOUNTS.find(
+                acc => acc.nik.toLowerCase() === nikVal.toLowerCase() && acc.password === passVal
+            );
+
+            if (!matchedAccount) {
+                if (errBox) {
+                    errBox.textContent = "NIK atau password tidak sesuai. Silakan periksa kembali kredensial GA Department.";
+                    errBox.classList.remove("hidden");
+                }
+                return;
+            }
+
+            if (errBox) {
+                errBox.classList.add("hidden");
+                errBox.textContent = "";
+            }
+
+            const sessionPayload = {
+                nik: matchedAccount.nik,
+                role: matchedAccount.role,
+                isPublic: false,
+                loginAt: new Date().toISOString()
+            };
+
+            safeSessionSet(AUTH_SESSION_KEY, JSON.stringify(sessionPayload));
+            showAppScreen(sessionPayload);
+            showToast(`Selamat datang, NIK ${matchedAccount.nik}`);
+        }
+
+        function handleLogout() {
+            let currentNik = "";
+            try {
+                if (appState.hasCustomData) {
+                    inMemoryLatestSnapshot = buildCurrentPayloadObj();
+                    syncBackupBuffers();
+                    persistToCloud();
+                }
+                const raw = safeSessionGet(AUTH_SESSION_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    currentNik = parsed.isPublic ? "" : (parsed.nik || "");
+                }
+                safeSessionRemove(AUTH_SESSION_KEY);
+            } catch (err) {
+                console.warn("Gagal memproses keluar:", err);
+            }
+            appState.isReadOnly = false;
+            showLoginScreen(currentNik);
+            showToast("Anda telah keluar. Semua perubahan data tetap tersimpan permanen.", "warning");
+        }
+
+        function checkAuthSession() {
+            try {
+                const raw = safeSessionGet(AUTH_SESSION_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.nik) {
+                        showAppScreen(parsed);
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.warn("Gagal membaca sesi login:", err);
+            }
+            showLoginScreen();
+        }
+
+        // =========================================================================
+        // 2. FORMATTER & KALKULASI METRIK DASHBOARD
+        // =========================================================================
+        function formatRupiah(num) {
+            return "Rp " + Math.round(num).toLocaleString("id-ID");
+        }
+
+        function formatDateID(isoDate) {
+            if (!isoDate) return "-";
+            const parts = isoDate.split("-");
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function formatNumberID(num) {
+            if (num === null || num === undefined || isNaN(num)) return "-";
+            return Number(num).toLocaleString("id-ID");
+        }
+
+        /**
+         * Menghitung selisih stand meteran, pemakaian m3 (selisih / 100),
+         * status normal/kebocoran, serta simulasi tarif progresif.
+         */
+        function computeDashboardMetrics(cycleKeyOverride = null) {
+            const sorted = [...appState.records].sort((a, b) => a.date.localeCompare(b.date));
+            const activeCycleKey = cycleKeyOverride !== null ? cycleKeyOverride : (appState.selectedCycleKey || "ALL");
+
+            // Hitung seluruh siklus 26 -> 26 terlebih dahulu sebagai sumber kebenaran tunggal (single source of truth)
+            const monthlyCyclesList = computeMonthlyCyclesFromSorted(sorted);
+            const monthlyCyclesByKey = new Map(monthlyCyclesList.map(c => [c.key, c]));
+
+            const allEnriched = [];
+            let runningPrevStand = null;
+
+            sorted.forEach((rec, idx) => {
+                let diff = 0;
+                let usageM3 = 0;
+                let status = "Normal";
+
+                if (rec.isHoliday || rec.stand === null || rec.stand === "" || isNaN(Number(rec.stand))) {
+                    diff = 0;
+                    usageM3 = 0;
+                    status = "Libur";
+                } else {
+                    const currentStand = Number(rec.stand);
+                    if (runningPrevStand === null) {
+                        diff = 0;
+                        usageM3 = 0;
+                    } else {
+                        diff = Math.max(0, currentStand - runningPrevStand);
+                        usageM3 = Number((diff / 100).toFixed(2));
+                    }
+                    runningPrevStand = currentStand;
+
+                    if (usageM3 > appState.metadata.maxNormalDaily) {
+                        status = "Potensi Kebocoran";
+                    } else {
+                        status = "Normal";
+                    }
+                }
+
+                allEnriched.push({
+                    ...rec,
+                    originalIndex: idx,
+                    cycleKey: getCycleKeyFromDate(rec.date),
+                    diff,
+                    usageM3,
+                    status
+                });
+            });
+
+            const scopedRecords = activeCycleKey && activeCycleKey !== "ALL"
+                ? allEnriched.filter(r => r.cycleKey === activeCycleKey)
+                : allEnriched;
+
+            let totalDiff = 0;
+            let totalUsageM3 = 0;
+            let activeUsageDays = 0;
+            let leakCount = 0;
+            let firstStand = null;
+            let finalStand = null;
+
+            scopedRecords.forEach(rec => {
+                if (!rec.isHoliday && rec.stand !== null && !isNaN(Number(rec.stand))) {
+                    const st = Number(rec.stand);
+                    if (firstStand === null) firstStand = st;
+                    finalStand = st;
+                    totalDiff += rec.diff;
+                    totalUsageM3 = Number((totalUsageM3 + rec.usageM3).toFixed(2));
+                    if (rec.diff > 0) {
+                        activeUsageDays++;
+                    }
+                    if (rec.status === "Potensi Kebocoran") {
+                        leakCount++;
+                    }
+                }
+            });
+
+            // Jika ada catatan awal di dalam siklus terpilih (misal 26/11/2026) yang selisihnya dihitung dari stand sebelum siklus,
+            // sinkronkan total pemakaian siklus dengan rekap siklus bulanan agar tidak bernilai 0.00 m³
+            const matchedCycle = activeCycleKey && activeCycleKey !== "ALL"
+                ? monthlyCyclesByKey.get(activeCycleKey)
+                : null;
+
+            if (matchedCycle) {
+                totalDiff = matchedCycle.totalDiff;
+                totalUsageM3 = matchedCycle.totalUsageM3;
+                activeUsageDays = matchedCycle.activeDays;
+                leakCount = matchedCycle.leakDays;
+                if (matchedCycle.firstStand !== null) firstStand = matchedCycle.firstStand;
+                if (matchedCycle.lastStand !== null) finalStand = matchedCycle.lastStand;
+            }
+
+            const avgDailyM3 = activeUsageDays > 0 ? Number((totalUsageM3 / activeUsageDays).toFixed(2)) : 0;
+
+            const tier1Vol = Math.min(totalUsageM3, 10);
+            const tier2Vol = totalUsageM3 > 10 ? Math.min(totalUsageM3 - 10, 10) : 0;
+            const tier3Vol = totalUsageM3 > 20 ? Number((totalUsageM3 - 20).toFixed(2)) : 0;
+
+            const tier1Cost = Math.round(tier1Vol * 12500);
+            const tier2Cost = Math.round(tier2Vol * 17500);
+            const tier3Cost = Math.round(tier3Vol * 21500);
+            const totalCost = tier1Cost + tier2Cost + tier3Cost;
+
+            const tiersBreakdown = [
+                { name: "Tier 1 (1 – 10 m³)", shortName: "1–10 m³", rate: 12500, vol: Number(tier1Vol.toFixed(2)), cost: tier1Cost, color: "#0ea5e9" },
+                { name: "Tier 2 (>10 – 20 m³)", shortName: ">10–20 m³", rate: 17500, vol: Number(tier2Vol.toFixed(2)), cost: tier2Cost, color: "#6366f1" },
+                { name: "Tier 3 (>20 m³)", shortName: ">20 m³", rate: 21500, vol: Number(tier3Vol.toFixed(2)), cost: tier3Cost, color: "#0d9488" }
+            ];
+
+            return {
+                cycleKey: activeCycleKey,
+                records: scopedRecords,
+                allRecords: allEnriched,
+                monthlyCycles: monthlyCyclesList,
+                totalDiff,
+                totalUsageM3,
+                activeUsageDays,
+                avgDailyM3,
+                leakCount,
+                firstStand,
+                finalStand,
+                totalCost,
+                tiersBreakdown
+            };
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            
+            const styles = {
+                success: "bg-slate-900 text-white border-emerald-500",
+                warning: "bg-amber-950 text-amber-50 border-amber-500",
+                error: "bg-rose-950 text-rose-50 border-rose-500"
+            };
+            const icons = {
+                success: "check-circle-2",
+                warning: "alert-triangle",
+                error: "x-circle"
+            };
+            const iconColors = {
+                success: "text-emerald-400",
+                warning: "text-amber-400",
+                error: "text-rose-400"
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border-l-4 ${styles[type] || styles.success} text-xs sm:text-sm font-medium transition-all duration-300`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || icons.success}" class="w-4 h-4 shrink-0 ${iconColors[type] || iconColors.success}"></i>
+                <span class="flex-1">${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-8px)";
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // =========================================================================
+        // 4. RENDER UI DASHBOARD & GRAFIK INTERAKTIF
+        // =========================================================================
+        function renderDashboard() {
+            const sortedRecords = [...appState.records].sort((a, b) => a.date.localeCompare(b.date));
+            const cycles = computeMonthlyCyclesFromSorted(sortedRecords);
+            syncCycleSelectorUI(cycles);
+
+            const metrics = computeDashboardMetrics();
+            const meta = appState.metadata;
+            const activeCycleObj = cycles.find(c => c.key === metrics.cycleKey) || null;
+
+            document.getElementById("display-company").textContent = meta.company;
+            document.getElementById("display-location").textContent = meta.location;
+            document.getElementById("display-customer-id").textContent = meta.customerId;
+            document.getElementById("display-max-limit").textContent = `${meta.maxNormalDaily.toFixed(2)} m³/hari`;
+
+            const rangePill = document.getElementById("active-cycle-range-pill");
+            const cycleSub = document.getElementById("active-cycle-subtitle");
+            if (activeCycleObj) {
+                document.getElementById("header-period-badge").textContent = `Siklus: ${activeCycleObj.rangeLabel}`;
+                if (rangePill) rangePill.textContent = `${activeCycleObj.periodTitle} (${activeCycleObj.rangeLabel})`;
+                if (cycleSub) cycleSub.textContent = `Menampilkan metrik, estimasi tagihan progresif, grafik & log khusus siklus ${activeCycleObj.rangeLabel}.`;
+            } else if (metrics.records.length > 0) {
+                const startStr = formatDateID(metrics.records[0].date);
+                const endStr = formatDateID(metrics.records[metrics.records.length - 1].date);
+                document.getElementById("header-period-badge").textContent = `Semua Data: ${startStr} – ${endStr}`;
+                if (rangePill) rangePill.textContent = `Akumulasi Semua Siklus (${startStr} – ${endStr})`;
+                if (cycleSub) cycleSub.textContent = "Menampilkan akumulasi seluruh data yang tercatat lintas periode siklus 26–26.";
+            }
+
+            document.getElementById("kpi-total-usage").textContent = `${metrics.totalUsageM3.toFixed(2)} m³`;
+            document.getElementById("kpi-total-liters").textContent = `(${formatNumberID(metrics.totalDiff)} selisih)`;
+            document.getElementById("kpi-active-days").innerHTML = `
+                <span class="inline-block w-2 h-2 rounded-full bg-sky-500"></span>
+                ${activeCycleObj ? `Siklus ${activeCycleObj.rangeLabel} • ` : ""}${metrics.activeUsageDays} hari aktif pemakaian
+            `;
+
+            document.getElementById("kpi-avg-usage").textContent = `${metrics.avgDailyM3.toFixed(2)} m³`;
+            const ratioPct = Math.min(100, Math.round((metrics.avgDailyM3 / meta.maxNormalDaily) * 1000) / 10);
+            document.getElementById("kpi-avg-pct").textContent = `${ratioPct}%`;
+            const avgBar = document.getElementById("kpi-avg-bar");
+            avgBar.style.width = `${ratioPct}%`;
+            avgBar.className = metrics.avgDailyM3 > meta.maxNormalDaily 
+                ? "bg-rose-500 h-1.5 rounded-full transition-all duration-500" 
+                : "bg-teal-500 h-1.5 rounded-full transition-all duration-500";
+
+            document.getElementById("kpi-total-cost").textContent = formatRupiah(metrics.totalCost);
+
+            const statusCard = document.getElementById("kpi-status-card");
+            const statusIconWrap = document.getElementById("kpi-status-icon-wrap");
+            const statusTitle = document.getElementById("kpi-status-title");
+            const statusDesc = document.getElementById("kpi-status-desc");
+            const leakBanner = document.getElementById("leak-alert-banner");
+
+            if (metrics.leakCount > 0) {
+                statusCard.className = "bg-rose-50/70 rounded-2xl p-5 shadow-sm border border-rose-200 hover:shadow-md transition";
+                statusIconWrap.className = "p-2.5 bg-rose-100 text-rose-600 rounded-xl";
+                statusIconWrap.innerHTML = `<i data-lucide="alert-octagon" class="w-5 h-5"></i>`;
+                statusTitle.className = "font-display text-xl sm:text-2xl font-extrabold text-rose-700";
+                statusTitle.textContent = `${metrics.leakCount} Hari Over Limit`;
+                statusDesc.innerHTML = `Stand akhir: <strong class="font-mono text-slate-900">${formatNumberID(metrics.finalStand)}</strong> • Cek kebocoran!`;
+                
+                leakBanner.classList.remove("hidden");
+                document.getElementById("leak-alert-text").textContent = 
+                    `Terdeteksi ${metrics.leakCount} pencatatan harian melebihi batas normal ${meta.maxNormalDaily.toFixed(2)} m³/hari. Mohon segera periksa instalasi pipa area ${meta.location}.`;
+            } else {
+                statusCard.className = "bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition";
+                statusIconWrap.className = "p-2.5 bg-emerald-50 text-emerald-600 rounded-xl";
+                statusIconWrap.innerHTML = `<i data-lucide="shield-check" class="w-5 h-5"></i>`;
+                statusTitle.className = "font-display text-2xl sm:text-2xl font-extrabold text-emerald-700";
+                statusTitle.textContent = "Normal / Baik";
+                statusDesc.innerHTML = `Stand akhir: <strong class="font-mono text-slate-800">${formatNumberID(metrics.finalStand)}</strong> • Tidak ada anomali`;
+                
+                leakBanner.classList.add("hidden");
+            }
+
+            document.getElementById("stand-range-badge").textContent = 
+                `${formatNumberID(metrics.firstStand)} → ${formatNumberID(metrics.finalStand)}`;
+
+            renderTariffSection(metrics);
+            renderLogsTable(metrics);
+            renderMonthlyHistoryCycles(metrics);
+            renderCharts(metrics);
+
+            lucide.createIcons();
+        }
+
+        /**
+         * Menentukan kunci siklus 26-26 dari tanggal ISO (YYYY-MM-DD).
+         * Tanggal >= 26 masuk ke siklus mulai tanggal 26 bulan berjalan s/d 26 bulan depan.
+         * Tanggal < 26 masuk ke siklus mulai tanggal 26 bulan lalu s/d 26 bulan berjalan.
+         */
+        function getCycleKeyFromDate(isoDate) {
+            if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return "unknown";
+            const [, mStr, dStr] = isoDate.split("-");
+            let year = Number(isoDate.slice(0, 4));
+            let month = Number(mStr);
+            const day = Number(dStr);
+
+            if (day < 26) {
+                month -= 1;
+                if (month < 1) {
+                    month = 12;
+                    year -= 1;
+                }
+            }
+            return `${year}-${String(month).padStart(2, "0")}`;
+        }
+
+        function syncCycleSelectorUI(cycles) {
+            const selectEl = document.getElementById("cycle-period-select");
+            if (!selectEl) return;
+
+            const validKeys = new Set(["ALL", ...cycles.map(c => c.key)]);
+            if (!validKeys.has(appState.selectedCycleKey)) {
+                appState.selectedCycleKey = cycles.length > 0 ? cycles[0].key : "ALL";
+            }
+
+            const optionsHtml = [
+                `<option value="ALL" ${appState.selectedCycleKey === "ALL" ? "selected" : ""}>Semua Periode (Akumulasi Lengkap)</option>`,
+                ...cycles.map(c => `
+                    <option value="${c.key}" ${appState.selectedCycleKey === c.key ? "selected" : ""}>
+                        ${c.periodTitle} (${c.rangeLabel}) — ${c.totalUsageM3.toFixed(2)} m³
+                    </option>
+                `)
+            ].join("");
+
+            selectEl.innerHTML = optionsHtml;
+        }
+
+        function handleCycleChange(val) {
+            appState.selectedCycleKey = val || "ALL";
+            saveToStorage();
+            renderDashboard();
+        }
+
+        function stepCycleSelection(delta) {
+            const cycles = computeMonthlyCyclesFromSorted([...appState.records].sort((a, b) => a.date.localeCompare(b.date)));
+            const chronoCycles = [...cycles].reverse();
+            const order = ["ALL", ...chronoCycles.map(c => c.key)];
+            const currentIdx = Math.max(0, order.indexOf(appState.selectedCycleKey));
+            const nextIdx = Math.min(order.length - 1, Math.max(0, currentIdx + delta));
+            const nextKey = order[nextIdx];
+            if (nextKey !== appState.selectedCycleKey) {
+                appState.selectedCycleKey = nextKey;
+                saveToStorage();
+                renderDashboard();
+            }
+        }
+
+        function selectCycleCard(cycleKey) {
+            appState.selectedCycleKey = cycleKey || "ALL";
+            saveToStorage();
+            renderDashboard();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        /**
+         * Menghitung rekap pemakaian per siklus bulanan (tanggal 26 bulan sebelumnya s/d 26 bulan berikutnya)
+         * langsung dari urutan stand meteran kronologis agar selisih stand di awal siklus tetap terhitung.
+         */
+        function computeMonthlyCyclesFromSorted(sortedRecords) {
+            const monthNamesID = [
+                "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+            ];
+            const shortMonthID = [
+                "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+                "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+            ];
+
+            const cyclesMap = new Map();
+            let prevStandOverall = null;
+
+            sortedRecords.forEach(rec => {
+                if (!rec.date || !/^\d{4}-\d{2}-\d{2}$/.test(rec.date)) return;
+                const [yStr, mStr, dStr] = rec.date.split("-");
+                const year = Number(yStr);
+                const month = Number(mStr);
+                const day = Number(dStr);
+
+                let startYear = year;
+                let startMonth = month;
+                if (day < 26) {
+                    startMonth -= 1;
+                    if (startMonth < 1) {
+                        startMonth = 12;
+                        startYear -= 1;
+                    }
+                }
+
+                let endYear = startYear;
+                let endMonth = startMonth + 1;
+                if (endMonth > 12) {
+                    endMonth = 1;
+                    endYear += 1;
+                }
+
+                const cycleKey = `${startYear}-${String(startMonth).padStart(2, "0")}`;
+                if (!cyclesMap.has(cycleKey)) {
+                    const startLabel = `26 ${shortMonthID[startMonth - 1]} ${startYear}`;
+                    const endLabel = `26 ${shortMonthID[endMonth - 1]} ${endYear}`;
+                    const periodTitle = `Periode ${monthNamesID[endMonth - 1]} ${endYear}`;
+
+                    cyclesMap.set(cycleKey, {
+                        key: cycleKey,
+                        periodTitle,
+                        rangeLabel: `${startLabel} – ${endLabel}`,
+                        records: [],
+                        totalDiff: 0,
+                        totalUsageM3: 0,
+                        activeDays: 0,
+                        leakDays: 0,
+                        firstStand: null,
+                        lastStand: null
+                    });
+                }
+
+                const bucket = cyclesMap.get(cycleKey);
+                bucket.records.push(rec);
+
+                if (!rec.isHoliday && rec.stand !== null && rec.stand !== "" && !isNaN(Number(rec.stand))) {
+                    const currentStand = Number(rec.stand);
+                    let diff = 0;
+                    if (prevStandOverall !== null) {
+                        diff = Math.max(0, currentStand - prevStandOverall);
+                    }
+                    prevStandOverall = currentStand;
+
+                    const usageM3 = Number((diff / 100).toFixed(2));
+                    if (bucket.firstStand === null) bucket.firstStand = currentStand;
+                    bucket.lastStand = currentStand;
+                    bucket.totalDiff += diff;
+                    bucket.totalUsageM3 = Number((bucket.totalUsageM3 + usageM3).toFixed(2));
+                    if (diff > 0) bucket.activeDays++;
+                    if (usageM3 > appState.metadata.maxNormalDaily) bucket.leakDays++;
+                }
+            });
+
+            return Array.from(cyclesMap.values())
+                .sort((a, b) => b.key.localeCompare(a.key))
+                .map(c => {
+                    const t1 = Math.min(c.totalUsageM3, 10);
+                    const t2 = c.totalUsageM3 > 10 ? Math.min(c.totalUsageM3 - 10, 10) : 0;
+                    const t3 = c.totalUsageM3 > 20 ? Number((c.totalUsageM3 - 20).toFixed(2)) : 0;
+                    const estCost = Math.round(t1 * 12500 + t2 * 17500 + t3 * 21500);
+                    const avgDaily = c.activeDays > 0 ? Number((c.totalUsageM3 / c.activeDays).toFixed(2)) : 0;
+                    return {
+                        ...c,
+                        estCost,
+                        avgDaily
+                    };
+                });
+        }
+
+        function computeMonthlyCycles(enrichedRecords) {
+            const sorted = [...(enrichedRecords || [])].sort((a, b) => a.date.localeCompare(b.date));
+            return computeMonthlyCyclesFromSorted(sorted);
+        }
+
+        function renderMonthlyHistoryCycles(metrics) {
+            const container = document.getElementById("monthly-cycle-cards");
+            if (!container) return;
+
+            const cycles = computeMonthlyCycles(metrics.allRecords || metrics.records);
+
+            if (cycles.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full py-8 text-center text-xs sm:text-sm text-slate-400">
+                        Belum ada data siklus bulanan yang tersedia.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = cycles.map((cycle, idx) => {
+                const isLatest = idx === 0;
+                const isSelected = appState.selectedCycleKey === cycle.key;
+                const hasLeak = cycle.leakDays > 0;
+                const statusBadge = hasLeak
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700">
+                        <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span> ${cycle.leakDays} Over Limit
+                       </span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Normal
+                       </span>`;
+
+                return `
+                    <div onclick="selectCycleCard('${cycle.key}')" role="button" tabindex="0" class="rounded-2xl border ${isSelected ? 'border-sky-500 ring-2 ring-sky-200 bg-sky-50/60' : (isLatest ? 'border-sky-200 bg-sky-50/35' : 'border-slate-200/90 bg-slate-50/40')} p-4 flex flex-col justify-between gap-3 hover:shadow-md transition cursor-pointer">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <h4 class="font-display font-bold text-sm sm:text-base text-slate-900">${cycle.periodTitle}</h4>
+                                        ${isSelected ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-sky-700 text-white">Dipilih</span>' : ''}
+                                        ${isLatest ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-sky-500 text-white">Terbaru</span>' : ''}
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5 font-medium">${cycle.rangeLabel}</p>
+                                </div>
+                                ${statusBadge}
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5 mt-3.5 pt-3 border-t border-slate-200/70">
+                                <div class="bg-white rounded-xl p-2.5 border border-slate-200/70">
+                                    <span class="text-[11px] text-slate-500 block">Total Pemakaian</span>
+                                    <strong class="font-display text-base font-extrabold text-sky-800">${cycle.totalUsageM3.toFixed(2)} m³</strong>
+                                    <span class="text-[10px] text-slate-400 block">${formatNumberID(cycle.totalDiff)} ℓ • ${cycle.activeDays} hari aktif</span>
+                                </div>
+                                <div class="bg-white rounded-xl p-2.5 border border-slate-200/70">
+                                    <span class="text-[11px] text-slate-500 block">Estimasi Biaya</span>
+                                    <strong class="font-display text-base font-extrabold text-indigo-950">${formatRupiah(cycle.estCost)}</strong>
+                                    <span class="text-[10px] text-slate-400 block">Rata-rata ${cycle.avgDaily.toFixed(2)} m³/hr</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-[11px] text-slate-500 pt-2 border-t border-slate-200/60">
+                            <span>Stand Meter:</span>
+                            <span class="font-mono font-semibold text-slate-700">
+                                ${cycle.firstStand !== null ? formatNumberID(cycle.firstStand) : '-'} &rarr; ${cycle.lastStand !== null ? formatNumberID(cycle.lastStand) : '-'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderTariffSection(metrics) {
+            const tbody = document.getElementById("tariff-table-body");
+            const legendCards = document.getElementById("tier-legend-cards");
+
+            tbody.innerHTML = metrics.tiersBreakdown.map(t => `
+                <tr>
+                    <td class="py-2.5 px-3 font-medium text-slate-800">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${t.color}"></span>
+                            <span>${t.name}</span>
+                        </div>
+                    </td>
+                    <td class="py-2.5 px-2 text-right font-mono text-slate-600">${formatRupiah(t.rate)}</td>
+                    <td class="py-2.5 px-2 text-right font-mono font-semibold text-slate-800">${t.vol.toFixed(2)}</td>
+                    <td class="py-2.5 px-3 text-right font-mono font-semibold text-slate-900">${formatRupiah(t.cost)}</td>
+                </tr>
+            `).join("");
+
+            document.getElementById("tariff-total-vol").textContent = `${metrics.totalUsageM3.toFixed(2)} m³`;
+            document.getElementById("tariff-total-rp").textContent = formatRupiah(metrics.totalCost);
+
+            legendCards.innerHTML = metrics.tiersBreakdown.map(t => `
+                <div class="p-2 rounded-xl bg-slate-50 border border-slate-100">
+                    <div class="flex items-center justify-center gap-1 text-[10px] font-semibold text-slate-500">
+                        <span class="w-2 h-2 rounded-full" style="background:${t.color}"></span>
+                        <span>${t.shortName}</span>
+                    </div>
+                    <p class="font-mono text-xs font-bold text-slate-900 mt-0.5">${formatRupiah(t.cost)}</p>
+                    <p class="text-[10px] text-slate-400">${t.vol.toFixed(2)} m³</p>
+                </div>
+            `).join("");
+        }
+
+        function setFilter(filterName) {
+            appState.currentFilter = filterName;
+            document.querySelectorAll(".filter-btn").forEach(btn => {
+                btn.className = "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+            });
+            const activeBtn = document.getElementById(`filter-${filterName}`);
+            if (activeBtn) {
+                activeBtn.className = "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition cursor-pointer";
+            }
+            renderDashboard();
+        }
+
+        function renderLogsTable(metrics) {
+            const tbody = document.getElementById("logs-table-body");
+            const tfoot = document.getElementById("logs-table-foot");
+
+            const filtered = metrics.records.filter(rec => {
+                if (appState.currentFilter === "normal") return rec.status === "Normal";
+                if (appState.currentFilter === "leak") return rec.status === "Potensi Kebocoran";
+                if (appState.currentFilter === "holiday") return rec.status === "Libur";
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                const colSpanCount = appState.isReadOnly ? 7 : 8;
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="${colSpanCount}" class="py-8 text-center text-slate-400 text-xs sm:text-sm">
+                            Tidak ada data pencatatan pada kategori filter ini.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = filtered.map(rec => {
+                    let statusBadge = "";
+                    let rowBg = "hover:bg-slate-50/90 transition";
+
+                    if (rec.status === "Potensi Kebocoran") {
+                        rowBg = "bg-rose-50/50 hover:bg-rose-50 transition";
+                        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span> Over Limit
+                        </span>`;
+                    } else if (rec.status === "Libur") {
+                        rowBg = "bg-slate-50/60 text-slate-400 hover:bg-slate-100/70 transition";
+                        statusBadge = `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-slate-200/70 text-slate-600">
+                            Libur / Kosong
+                        </span>`;
+                    } else {
+                        statusBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Normal
+                        </span>`;
+                    }
+
+                    return `
+                        <tr class="${rowBg}">
+                            <td class="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">
+                                ${formatDateID(rec.date)}
+                                ${rec.note ? `<span class="block text-[10px] text-slate-400 font-normal">${rec.note}</span>` : ""}
+                            </td>
+                            <td class="py-3 px-3 text-slate-600 whitespace-nowrap font-mono text-xs">${rec.time || "-"}</td>
+                            <td class="py-3 px-3 text-right font-mono font-semibold text-slate-800 whitespace-nowrap">
+                                ${rec.stand !== null ? formatNumberID(rec.stand) : "-"}
+                            </td>
+                            <td class="py-3 px-3 text-right font-mono text-slate-600 whitespace-nowrap">
+                                ${rec.isHoliday ? "-" : formatNumberID(rec.diff)}
+                            </td>
+                            <td class="py-3 px-3 text-right font-mono font-bold whitespace-nowrap ${rec.status === 'Potensi Kebocoran' ? 'text-rose-600' : 'text-sky-700'}">
+                                ${rec.isHoliday ? "0.00" : rec.usageM3.toFixed(2)}
+                            </td>
+                            <td class="py-3 px-3 text-center whitespace-nowrap">
+                                <span class="text-xs font-medium text-slate-700">${rec.condition || "Baik"}</span>
+                            </td>
+                            <td class="py-3 px-3 text-center whitespace-nowrap">
+                                ${statusBadge}
+                            </td>
+                            ${appState.isReadOnly ? "" : `
+                            <td class="py-3 px-4 text-center whitespace-nowrap">
+                                <div class="inline-flex items-center gap-1">
+                                    <button onclick="openEditModal(${rec.originalIndex})" class="p-1.5 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-lg transition cursor-pointer" title="Edit baris">
+                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                    <button onclick="deleteRecord(${rec.originalIndex})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition cursor-pointer" title="Hapus baris">
+                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            `}
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            const footerColSpan = appState.isReadOnly ? 2 : 3;
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="3" class="py-3 px-4 text-left">TOTAL AKUMULASI PERIODE</td>
+                    <td class="py-3 px-3 text-right font-mono">${formatNumberID(metrics.totalDiff)} ℓ</td>
+                    <td class="py-3 px-3 text-right font-mono text-sky-800">${metrics.totalUsageM3.toFixed(2)} m³</td>
+                    <td colspan="${footerColSpan}" class="py-3 px-4 text-right text-xs font-semibold text-slate-600">
+                        Rata-rata: ${metrics.avgDailyM3.toFixed(2)} m³/hari
+                    </td>
+                </tr>
+            `;
+        }
+
+        function renderCharts(metrics) {
+            const labels = metrics.records.map(r => formatDateID(r.date).slice(0, 5));
+            const fullDates = metrics.records.map(r => formatDateID(r.date));
+            const usages = metrics.records.map(r => r.usageM3);
+            const maxLimitLine = metrics.records.map(() => appState.metadata.maxNormalDaily);
+            const barColors = metrics.records.map(r => {
+                if (r.isHoliday) return "#cbd5e1";
+                return r.usageM3 > appState.metadata.maxNormalDaily ? "#f43f5e" : "#0ea5e9";
+            });
+
+            const ctxDaily = document.getElementById("dailyUsageChart").getContext("2d");
+            if (dailyChartInstance) dailyChartInstance.destroy();
+            dailyChartInstance = new Chart(ctxDaily, {
+                type: "bar",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            type: "line",
+                            label: `Batas Maks. Normal (${appState.metadata.maxNormalDaily.toFixed(2)} m³)`,
+                            data: maxLimitLine,
+                            borderColor: "#f59e0b",
+                            borderWidth: 2,
+                            borderDash: [6, 4],
+                            pointRadius: 0,
+                            fill: false,
+                            order: 1
+                        },
+                        {
+                            type: "bar",
+                            label: "Pemakaian Harian (m³)",
+                            data: usages,
+                            backgroundColor: barColors,
+                            borderRadius: 6,
+                            maxBarThickness: 36,
+                            order: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 400 },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (items) => `Tanggal: ${fullDates[items[0].dataIndex]}`,
+                                label: (ctx) => {
+                                    if (ctx.dataset.type === "line") {
+                                        return ` Batas Normal: ${ctx.parsed.y.toFixed(2)} m³`;
+                                    }
+                                    const rec = metrics.records[ctx.dataIndex];
+                                    if (rec.isHoliday) return " Hari Libur / Tidak Dicatat (0.00 m³)";
+                                    return ` Pemakaian: ${ctx.parsed.y.toFixed(2)} m³ (${rec.diff} selisih)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: 4.2,
+                            grid: { color: "#f1f5f9" },
+                            ticks: {
+                                font: { size: 11 },
+                                callback: (v) => v.toFixed(1) + " m³"
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            const ctxCost = document.getElementById("costBreakdownChart").getContext("2d");
+            if (costChartInstance) costChartInstance.destroy();
+            costChartInstance = new Chart(ctxCost, {
+                type: "doughnut",
+                data: {
+                    labels: metrics.tiersBreakdown.map(t => t.name),
+                    datasets: [{
+                        data: metrics.tiersBreakdown.map(t => t.cost),
+                        backgroundColor: metrics.tiersBreakdown.map(t => t.color),
+                        borderWidth: 2,
+                        borderColor: "#ffffff",
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "64%",
+                    animation: { duration: 400 },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const tier = metrics.tiersBreakdown[ctx.dataIndex];
+                                    return ` ${tier.name}: ${formatRupiah(tier.cost)} (${tier.vol.toFixed(2)} m³)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const activeStandRecords = metrics.records.filter(r => !r.isHoliday && r.stand !== null);
+            const standLabels = activeStandRecords.map(r => formatDateID(r.date).slice(0, 5));
+            const standValues = activeStandRecords.map(r => Number(r.stand));
+
+            const ctxStand = document.getElementById("meterStandChart").getContext("2d");
+            if (standChartInstance) standChartInstance.destroy();
+            
+            const gradient = ctxStand.createLinearGradient(0, 0, 0, 240);
+            gradient.addColorStop(0, "rgba(2, 132, 199, 0.25)");
+            gradient.addColorStop(1, "rgba(2, 132, 199, 0.0)");
+
+            standChartInstance = new Chart(ctxStand, {
+                type: "line",
+                data: {
+                    labels: standLabels,
+                    datasets: [{
+                        label: "Angka Stand Meter",
+                        data: standValues,
+                        borderColor: "#0284c7",
+                        backgroundColor: gradient,
+                        borderWidth: 2.5,
+                        pointBackgroundColor: "#ffffff",
+                        pointBorderColor: "#0284c7",
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.25
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 400 },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` Stand Meter: ${formatNumberID(ctx.parsed.y)}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: "#f1f5f9" },
+                            ticks: {
+                                font: { size: 11 },
+                                callback: (v) => formatNumberID(v)
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =========================================================================
+        // 5. MODAL TAMBAH / EDIT / HAPUS CATATAN METERAN
+        // =========================================================================
+        function getLatestValidStand(excludeIndex = -1) {
+            const sorted = [...appState.records]
+                .map((r, idx) => ({ ...r, idx }))
+                .filter(r => r.idx !== excludeIndex && !r.isHoliday && r.stand !== null)
+                .sort((a, b) => a.date.localeCompare(b.date));
+            return sorted.length > 0 ? Number(sorted[sorted.length - 1].stand) : 0;
+        }
+
+        function getStandBeforeOrAtDate(targetDate, excludeIndex = -1) {
+            const sorted = [...appState.records]
+                .map((r, idx) => ({ ...r, idx }))
+                .filter(r => r.idx !== excludeIndex && !r.isHoliday && r.stand !== null)
+                .sort((a, b) => a.date.localeCompare(b.date));
+            if (sorted.length === 0) return 0;
+            if (!targetDate) return Number(sorted[sorted.length - 1].stand);
+
+            const matching = excludeIndex >= 0
+                ? sorted.filter(r => r.date < targetDate)
+                : sorted.filter(r => r.date <= targetDate);
+
+            if (matching.length > 0) {
+                return Number(matching[matching.length - 1].stand);
+            }
+            return Number(sorted[0].stand);
+        }
+
+        function getNextDateISO(isoDate) {
+            if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) {
+                return new Date().toISOString().split("T")[0];
+            }
+            const [y, m, d] = isoDate.split("-").map(Number);
+            const dt = new Date(Date.UTC(y, m - 1, d + 1));
+            return dt.toISOString().split("T")[0];
+        }
+
+        function openAddModal() {
+            if (appState.isReadOnly) {
+                showToast("Mode Publik hanya dapat melihat data.", "warning");
+                return;
+            }
+            document.getElementById("modal-title").textContent = "Tambah Catatan Meteran Baru";
+            document.getElementById("edit-record-index").value = "-1";
+
+            const sorted = [...appState.records].sort((a, b) => a.date.localeCompare(b.date));
+            let targetDate = new Date().toISOString().split("T")[0];
+            if (sorted.length > 0) {
+                targetDate = getNextDateISO(sorted[sorted.length - 1].date);
+            }
+
+            document.getElementById("input-date").value = targetDate;
+            document.getElementById("input-time").value = "09.00";
+            document.getElementById("input-holiday").checked = false;
+            document.getElementById("input-stand").value = "";
+            document.getElementById("input-condition").value = "Baik";
+            
+            const prevStand = getStandBeforeOrAtDate(targetDate, -1);
+            document.getElementById("prev-stand-hint").textContent = `Stand terakhir sebelum ${formatDateID(targetDate)}: ${formatNumberID(prevStand)}`;
+            
+            toggleHolidayInput();
+            updateLivePreview();
+            document.getElementById("record-modal").classList.remove("hidden");
+        }
+
+        function openEditModal(index) {
+            if (appState.isReadOnly) {
+                showToast("Mode Publik hanya dapat melihat data.", "warning");
+                return;
+            }
+            const sorted = [...appState.records].sort((a, b) => a.date.localeCompare(b.date));
+            const rec = sorted[index];
+            if (!rec) return;
+
+            document.getElementById("modal-title").textContent = "Edit Catatan Meteran";
+            document.getElementById("edit-record-index").value = index;
+            document.getElementById("input-date").value = rec.date;
+            document.getElementById("input-time").value = rec.time === "-" ? "09.00" : rec.time;
+            document.getElementById("input-holiday").checked = !!rec.isHoliday;
+            document.getElementById("input-stand").value = rec.stand !== null ? rec.stand : "";
+            document.getElementById("input-condition").value = rec.condition || "Baik";
+
+            const prevStand = getStandBeforeOrAtDate(rec.date, index);
+            document.getElementById("prev-stand-hint").textContent = `Stand sebelumnya: ${formatNumberID(prevStand)}`;
+
+            toggleHolidayInput();
+            updateLivePreview();
+            document.getElementById("record-modal").classList.remove("hidden");
+        }
+
+        function closeAddModal() {
+            document.getElementById("record-modal").classList.add("hidden");
+        }
+
+        function toggleHolidayInput() {
+            const isHoliday = document.getElementById("input-holiday").checked;
+            const standGroup = document.getElementById("stand-input-group");
+            const standInput = document.getElementById("input-stand");
+            const timeInput = document.getElementById("input-time");
+
+            if (isHoliday) {
+                standGroup.classList.add("opacity-40", "pointer-events-none");
+                standInput.required = false;
+                timeInput.value = "-";
+            } else {
+                standGroup.classList.remove("opacity-40", "pointer-events-none");
+                standInput.required = true;
+                if (timeInput.value === "-") timeInput.value = "09.00";
+            }
+        }
+
+        function updateLivePreview() {
+            const editIdx = Number(document.getElementById("edit-record-index").value);
+            const inputDate = document.getElementById("input-date").value;
+            const newStandVal = Number(document.getElementById("input-stand").value);
+
+            const prevStand = getStandBeforeOrAtDate(inputDate, editIdx);
+            document.getElementById("prev-stand-hint").textContent = `Stand acuan (${formatDateID(inputDate)}): ${formatNumberID(prevStand)}`;
+
+            if (!newStandVal || prevStand === 0) {
+                document.getElementById("preview-diff").textContent = "0";
+                document.getElementById("preview-m3").textContent = "0.00 m³";
+                document.getElementById("preview-status-badge").textContent = "Normal";
+                document.getElementById("preview-status-badge").className = "inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700";
+                return;
+            }
+
+            const diff = Math.max(0, newStandVal - prevStand);
+            const usageM3 = diff / 100;
+            const isOver = usageM3 > appState.metadata.maxNormalDaily;
+
+            document.getElementById("preview-diff").textContent = formatNumberID(diff);
+            document.getElementById("preview-m3").textContent = `${usageM3.toFixed(2)} m³`;
+            
+            const badge = document.getElementById("preview-status-badge");
+            if (isOver) {
+                badge.textContent = "Over Limit!";
+                badge.className = "inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700";
+            } else {
+                badge.textContent = "Normal";
+                badge.className = "inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700";
+            }
+        }
+
+        function handleSaveRecord(e) {
+            e.preventDefault();
+            if (appState.isReadOnly) {
+                showToast("Mode Publik tidak memiliki izin mengubah data.", "error");
+                return;
+            }
+            const editIdx = Number(document.getElementById("edit-record-index").value);
+            const dateVal = document.getElementById("input-date").value;
+            const isHoliday = document.getElementById("input-holiday").checked;
+            const timeVal = isHoliday ? "-" : (document.getElementById("input-time").value || "09.00");
+            const standVal = isHoliday ? null : Number(document.getElementById("input-stand").value);
+            const conditionVal = document.getElementById("input-condition").value;
+
+            if (!isHoliday && (isNaN(standVal) || standVal <= 0)) {
+                showToast("Masukkan angka stand meteran yang valid!", "error");
+                return;
+            }
+
+            const newRecord = {
+                date: dateVal,
+                time: timeVal,
+                stand: standVal,
+                condition: conditionVal,
+                isHoliday: isHoliday,
+                note: isHoliday ? "Hari libur / tidak dicatat" : ""
+            };
+
+            const sorted = [...appState.records].sort((a, b) => a.date.localeCompare(b.date));
+            if (editIdx >= 0 && editIdx < sorted.length) {
+                sorted[editIdx] = newRecord;
+                appState.records = sorted;
+                saveToStorage();
+                showToast("Catatan meteran berhasil diperbarui & tersimpan permanen.");
+            } else {
+                const existingIdx = sorted.findIndex(r => r.date === dateVal && !r.isHoliday && !isHoliday);
+                if (existingIdx >= 0) {
+                    sorted[existingIdx] = newRecord;
+                    appState.records = sorted;
+                    saveToStorage();
+                    showToast(`Catatan tanggal ${formatDateID(dateVal)} diperbarui & tersimpan permanen.`);
+                } else {
+                    appState.records = [...sorted, newRecord].sort((a, b) => a.date.localeCompare(b.date));
+                    saveToStorage();
+                    showToast("Catatan meteran baru berhasil ditambahkan & tersimpan permanen.");
+                }
+            }
+
+            closeAddModal();
+            renderDashboard();
+        }
+
+        function deleteRecord(sortedIndex) {
+            if (appState.isReadOnly) {
+                showToast("Mode Publik tidak memiliki izin menghapus data.", "error");
+                return;
+            }
+            const sorted = [...appState.records].sort((a, b) => a.date.localeCompare(b.date));
+            if (sorted.length <= 1) {
+                showToast("Minimal harus terdapat 1 baris data pencatatan.", "warning");
+                return;
+            }
+            const removed = sorted.splice(sortedIndex, 1)[0];
+            appState.records = sorted;
+            saveToStorage();
+            renderDashboard();
+            showToast(`Catatan tanggal ${formatDateID(removed.date)} dihapus.`, "warning");
+        }
+
+        // =========================================================================
+        // 6. RESET KE DATA EXCEL ASLI
+        // =========================================================================
+        function openResetModal() {
+            if (appState.isReadOnly) {
+                showToast("Mode Publik tidak dapat me-reset data.", "warning");
+                return;
+            }
+            document.getElementById("reset-modal").classList.remove("hidden");
+        }
+        function closeResetModal() {
+            document.getElementById("reset-modal").classList.add("hidden");
+        }
+        function confirmResetData() {
+            if (appState.isReadOnly) return;
+            appState.metadata = JSON.parse(JSON.stringify(DEFAULT_METADATA));
+            appState.records = JSON.parse(JSON.stringify(DEFAULT_RECORDS));
+            appState.currentFilter = "all";
+            saveToStorage();
+            closeResetModal();
+            renderDashboard();
+            showToast("Data berhasil dikembalikan ke file Total_biaya_PAM.xlsx asli.");
+        }
+
+        // =========================================================================
+        // 7. UNGGAH FILE EXCEL (.XLSX) DENGAN SHEETJS
+        // =========================================================================
+        function handleExcelUpload(event) {
+            if (appState.isReadOnly) {
+                showToast("Mode Publik tidak dapat mengunggah data.", "warning");
+                event.target.value = "";
+                return;
+            }
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: "array" });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: "" });
+
+                    const parsedRecords = [];
+                    let foundCompany = appState.metadata.company;
+                    let foundLocation = appState.metadata.location;
+                    let foundCustId = appState.metadata.customerId;
+
+                    rows.forEach((row) => {
+                        const rowStr = row.join(" ");
+                        if (rowStr.includes("PT.")) {
+                            const cell = row.find(c => String(c).includes("PT."));
+                            if (cell) foundCompany = String(cell).trim();
+                        }
+                        if (rowStr.toLowerCase().includes("lokasi") || rowStr.toLowerCase().includes("parkiran")) {
+                            const idx = row.findIndex(c => String(c).toLowerCase().includes("lokasi"));
+                            if (idx >= 0 && row[idx + 1]) foundLocation = String(row[idx + 1]).trim();
+                        }
+                        if (rowStr.toLowerCase().includes("pelanggan")) {
+                            const idx = row.findIndex(c => String(c).toLowerCase().includes("pelanggan"));
+                            if (idx >= 0 && row[idx + 1]) foundCustId = String(row[idx + 1]).trim();
+                        }
+
+                        const dateCell = row[0];
+                        const standCell = row[2];
+                        if (dateCell && (typeof dateCell === "string" || typeof dateCell === "number")) {
+                            const dateStr = String(dateCell).trim();
+                            let isoDate = null;
+                            if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateStr)) {
+                                const [d, m, y] = dateStr.split("/");
+                                isoDate = `${y}-${m}-${d}`;
+                            } else if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+                                isoDate = dateStr;
+                            }
+
+                            if (isoDate) {
+                                const timeVal = row[1] ? String(row[1]).trim() : "-";
+                                const isHol = standCell === "" || standCell === "-" || standCell === null || isNaN(Number(standCell));
+                                parsedRecords.push({
+                                    date: isoDate,
+                                    time: isHol ? "-" : timeVal,
+                                    stand: isHol ? null : Number(standCell),
+                                    condition: row[5] ? String(row[5]).trim() : "Baik",
+                                    isHoliday: isHol,
+                                    note: isHol ? "Hari libur / tidak dicatat" : ""
+                                });
+                            }
+                        }
+                    });
+
+                    if (parsedRecords.length >= 2) {
+                        appState.metadata.company = foundCompany;
+                        appState.metadata.location = foundLocation;
+                        appState.metadata.customerId = foundCustId;
+                        appState.records = parsedRecords;
+                        saveToStorage();
+                        renderDashboard();
+                        showToast(`Berhasil memuat ${parsedRecords.length} baris data dari ${file.name}!`);
+                    } else {
+                        showToast("Format tabel tanggal/stand meteran di file Excel tidak dikenali. Gunakan template Excel dari menu Unduh.", "warning");
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast("Gagal membaca file Excel. Pastikan file berformat .xlsx yang valid.", "error");
+                }
+                event.target.value = "";
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // =========================================================================
+        // 8. MENU UNDUH LAPORAN (PDF DENGAN DATA & GRAFIK, EXCEL .XLSX, CSV)
+        // =========================================================================
+        function toggleDownloadMenu() {
+            const menu = document.getElementById("download-menu");
+            menu.classList.toggle("hidden");
+        }
+
+        document.addEventListener("click", (e) => {
+            const wrapper = document.getElementById("download-dropdown-wrapper");
+            const menu = document.getElementById("download-menu");
+            if (wrapper && !wrapper.contains(e.target)) {
+                menu.classList.add("hidden");
+            }
+        });
+
+        async function downloadPDFReport() {
+            document.getElementById("download-menu").classList.add("hidden");
+            showToast("Menyiapkan dokumen PDF berisi data & grafik...", "success");
+
+            try {
+                const metrics = computeDashboardMetrics();
+                const meta = appState.metadata;
+
+                document.getElementById("pdf-company").textContent = meta.company;
+                document.getElementById("pdf-location").textContent = meta.location;
+                document.getElementById("pdf-cust-id").textContent = meta.customerId;
+                document.getElementById("pdf-print-date").textContent = new Date().toLocaleDateString("id-ID", {
+                    day: "2-digit", month: "long", year: "numeric"
+                });
+
+                document.getElementById("pdf-kpi-usage").textContent = `${metrics.totalUsageM3.toFixed(2)} m³`;
+                document.getElementById("pdf-kpi-avg").textContent = `${metrics.avgDailyM3.toFixed(2)} m³/hari`;
+                document.getElementById("pdf-kpi-cost").textContent = formatRupiah(metrics.totalCost);
+                document.getElementById("pdf-kpi-status").textContent = metrics.leakCount > 0 
+                    ? `${metrics.leakCount} Hari Over Limit` 
+                    : "Normal / Baik";
+
+                if (dailyChartInstance) {
+                    document.getElementById("pdf-chart-daily-img").src = dailyChartInstance.toBase64Image("image/png", 1.0);
+                }
+                if (costChartInstance) {
+                    document.getElementById("pdf-chart-cost-img").src = costChartInstance.toBase64Image("image/png", 1.0);
+                }
+
+                const pdfLogsTbody = document.getElementById("pdf-logs-tbody");
+                pdfLogsTbody.innerHTML = metrics.records.map((rec, i) => `
+                    <tr style="background: ${i % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1;">${i + 1}</td>
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1;">${formatDateID(rec.date)}</td>
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: center;">${rec.time || "-"}</td>
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right; font-family: monospace;">${rec.stand !== null ? formatNumberID(rec.stand) : "-"}</td>
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right; font-family: monospace;">${rec.isHoliday ? "-" : formatNumberID(rec.diff)}</td>
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; font-family: monospace;">${rec.isHoliday ? "0.00" : rec.usageM3.toFixed(2)}</td>
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: center;">${rec.condition || "Baik"}</td>
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: center; font-weight: 600; color: ${rec.status === 'Potensi Kebocoran' ? '#be123c' : '#047857'};">${rec.status}</td>
+                    </tr>
+                `).join("") + `
+                    <tr style="background: #e0f2fe; font-weight: 800; color: #0c4a6e;">
+                        <td colspan="4" style="padding: 6px 8px; border: 1px solid #0284c7;">TOTAL AKUMULASI PERIODE</td>
+                        <td style="padding: 6px 8px; border: 1px solid #0284c7; text-align: right;">${formatNumberID(metrics.totalDiff)} ℓ</td>
+                        <td style="padding: 6px 8px; border: 1px solid #0284c7; text-align: right;">${metrics.totalUsageM3.toFixed(2)} m³</td>
+                        <td colspan="2" style="padding: 6px 8px; border: 1px solid #0284c7; text-align: center;">Rata-rata: ${metrics.avgDailyM3.toFixed(2)} m³/hr</td>
+                    </tr>
+                `;
+
+                const monthlyCycles = computeMonthlyCycles(metrics.allRecords || metrics.records);
+                const pdfMonthlyTbody = document.getElementById("pdf-monthly-cycles-tbody");
+                if (pdfMonthlyTbody) {
+                    if (monthlyCycles.length === 0) {
+                        pdfMonthlyTbody.innerHTML = `
+                            <tr>
+                                <td colspan="8" style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: center; color: #64748b;">Belum ada data siklus bulanan.</td>
+                            </tr>
+                        `;
+                    } else {
+                        const totalMonthlyDiff = monthlyCycles.reduce((acc, c) => acc + c.totalDiff, 0);
+                        const totalMonthlyM3 = monthlyCycles.reduce((acc, c) => acc + c.totalUsageM3, 0);
+                        const totalMonthlyCost = monthlyCycles.reduce((acc, c) => acc + c.estCost, 0);
+
+                        pdfMonthlyTbody.innerHTML = monthlyCycles.map((cycle, idx) => `
+                            <tr style="background: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
+                                <td style="padding: 5px 8px; border: 1px solid #cbd5e1; font-weight: 700; color: #0f172a;">${cycle.periodTitle}</td>
+                                <td style="padding: 5px 8px; border: 1px solid #cbd5e1; color: #334155;">${cycle.rangeLabel}</td>
+                                <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right; font-family: monospace;">${cycle.firstStand !== null ? formatNumberID(cycle.firstStand) : '-'} → ${cycle.lastStand !== null ? formatNumberID(cycle.lastStand) : '-'}</td>
+                                <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right; font-family: monospace;">${formatNumberID(cycle.totalDiff)}</td>
+                                <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: 700; font-family: monospace; color: #0369a1;">${cycle.totalUsageM3.toFixed(2)} m³</td>
+                                <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right; font-family: monospace;">${cycle.avgDaily.toFixed(2)} m³</td>
+                                <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: 600; font-family: monospace;">${formatRupiah(cycle.estCost)}</td>
+                                <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: center; font-weight: 700; color: ${cycle.leakDays > 0 ? '#be123c' : '#047857'};">${cycle.leakDays > 0 ? `${cycle.leakDays} Over Limit` : 'Normal'}</td>
+                            </tr>
+                        `).join("") + `
+                            <tr style="background: #f0f9ff; font-weight: 800; color: #0c4a6e;">
+                                <td colspan="3" style="padding: 6px 8px; border: 1px solid #94a3b8;">TOTAL REKAP SELURUH SIKLUS BULANAN (${monthlyCycles.length} PERIODE)</td>
+                                <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right; font-family: monospace;">${formatNumberID(totalMonthlyDiff)}</td>
+                                <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right; font-family: monospace;">${totalMonthlyM3.toFixed(2)} m³</td>
+                                <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right;">-</td>
+                                <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: right; font-family: monospace;">${formatRupiah(totalMonthlyCost)}</td>
+                                <td style="padding: 6px 8px; border: 1px solid #94a3b8; text-align: center;">Rekap</td>
+                            </tr>
+                        `;
+                    }
+                }
+
+                const pdfTariffTbody = document.getElementById("pdf-tariff-tbody");
+                pdfTariffTbody.innerHTML = metrics.tiersBreakdown.map(t => `
+                    <tr>
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1;">${t.name}</td>
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right;">${formatRupiah(t.rate)}</td>
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right;">${t.vol.toFixed(2)}</td>
+                        <td style="padding: 5px 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: 600;">${formatRupiah(t.cost)}</td>
+                    </tr>
+                `).join("") + `
+                    <tr style="background: #eef2ff; font-weight: 800; color: #1e1b4b;">
+                        <td colspan="2" style="padding: 6px 8px; border: 1px solid #cbd5e1;">TOTAL BIAYA TAGIHAN PAM</td>
+                        <td style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: right;">${metrics.totalUsageM3.toFixed(2)} m³</td>
+                        <td style="padding: 6px 8px; border: 1px solid #cbd5e1; text-align: right;">${formatRupiah(metrics.totalCost)}</td>
+                    </tr>
+                `;
+
+                const templateEl = document.getElementById("pdf-report-template");
+                const canvas = await html2canvas(templateEl, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: "#ffffff"
+                });
+
+                const imgData = canvas.toDataURL("image/png");
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF("p", "mm", "a4");
+                
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const margin = 8;
+                const usableWidth = pageWidth - margin * 2;
+                const imgHeight = (canvas.height * usableWidth) / canvas.width;
+
+                if (imgHeight <= pageHeight - margin * 2) {
+                    pdf.addImage(imgData, "PNG", margin, margin, usableWidth, imgHeight);
+                } else {
+                    const fitScale = (pageHeight - margin * 2) / imgHeight;
+                    const finalW = usableWidth * fitScale;
+                    const finalH = imgHeight * fitScale;
+                    const xOffset = (pageWidth - finalW) / 2;
+                    pdf.addImage(imgData, "PNG", xOffset, margin, finalW, finalH);
+                }
+
+                const cleanCompany = meta.company.replace(/[^a-zA-Z0-9]/g, "_");
+                pdf.save(`Laporan_PAM_${cleanCompany}.pdf`);
+                showToast("Laporan PDF (Data & Grafik) berhasil diunduh!");
+            } catch (err) {
+                console.error("Gagal membuat PDF:", err);
+                showToast("Terjadi kendala saat membuat PDF. Silakan coba lagi.", "error");
+            }
+        }
+
+        function downloadExcelReport() {
+            document.getElementById("download-menu").classList.add("hidden");
+            const metrics = computeDashboardMetrics();
+            const meta = appState.metadata;
+
+            const sheetData = [
+                ["LAPORAN PEMANTAUAN & BIAYA METERAN AIR PAM"],
+                ["Nama Perusahaan", meta.company],
+                ["Lokasi Area Meteran", meta.location],
+                ["Nomor Pelanggan PAM", meta.customerId],
+                ["Batas Maks. Normal / Hari (m³)", meta.maxNormalDaily],
+                [],
+                ["Tanggal", "Jam Catat", "Stand Meter", "Pemakaian Selisih (ℓ)", "Pemakaian (m³)", "Kondisi Fisik", "Status Deteksi"],
+                ...metrics.records.map(r => [
+                    formatDateID(r.date),
+                    r.time || "-",
+                    r.stand !== null ? r.stand : "",
+                    r.isHoliday ? 0 : r.diff,
+                    r.isHoliday ? 0 : r.usageM3,
+                    r.condition || "Baik",
+                    r.status
+                ]),
+                ["TOTAL PEMAKAIAN", "", "", metrics.totalDiff, metrics.totalUsageM3, "", `Rata-rata: ${metrics.avgDailyM3} m³/hari`],
+                [],
+                ["RINCIAN SIMULASI TARIF PROGRESIF PAM"],
+                ["Blok Pemakaian", "Tarif per m³ (Rp)", "Volume Terpakai (m³)", "Subtotal Biaya (Rp)"],
+                ...metrics.tiersBreakdown.map(t => [t.name, t.rate, t.vol, t.cost]),
+                ["TOTAL ESTIMASI TAGIHAN PAM", "", metrics.totalUsageM3, metrics.totalCost]
+            ];
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(sheetData);
+            ws["!cols"] = [
+                { wch: 24 }, { wch: 16 }, { wch: 18 }, { wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 22 }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws, "Rekap_PAM");
+
+            const cleanCompany = meta.company.replace(/[^a-zA-Z0-9]/g, "_");
+            XLSX.writeFile(wb, `Rekap_Data_PAM_${cleanCompany}.xlsx`);
+            showToast("File Excel (.xlsx) berhasil diunduh!");
+        }
+
+        function downloadCSVReport() {
+            document.getElementById("download-menu").classList.add("hidden");
+            const metrics = computeDashboardMetrics();
+            const headers = ["Tanggal", "Jam", "Stand_Meter", "Selisih_Liter", "Pemakaian_M3", "Kondisi", "Status"];
+            const rows = metrics.records.map(r => [
+                formatDateID(r.date),
+                r.time || "-",
+                r.stand !== null ? r.stand : "",
+                r.isHoliday ? 0 : r.diff,
+                r.isHoliday ? "0.00" : r.usageM3.toFixed(2),
+                r.condition || "Baik",
+                r.status
+            ]);
+
+            const csvContent = "data:text/csv;charset=utf-8," 
+                + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "Data_Log_PAM_Unitama.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("File CSV berhasil diunduh!");
+        }
+
+        // =========================================================================
+        // 9. INISIALISASI SAAT HALAMAN DIMUAT
+        // =========================================================================
+        window.addEventListener("storage", (e) => {
+            if (e.key === LOCAL_STORAGE_DATA_KEY && e.newValue) {
+                try {
+                    const parsed = JSON.parse(e.newValue);
+                    if (isValidSavedPayload(parsed)) {
+                        applyLoadedPayload(parsed, "Sinkronisasi Tab");
+                        refreshVisibleDashboard();
+                    }
+                } catch (err) {}
+            }
+        });
+
+        window.addEventListener("online", () => {
+            if (appState.pendingCloudSync || appState.hasCustomData) {
+                persistToCloud();
+            }
+        });
+
+        window.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") {
+                syncBackupBuffers();
+                if (db && currentCloudUser && appState.hasCustomData) {
+                    persistToCloud();
+                }
+            }
+        });
+
+        window.addEventListener("beforeunload", () => {
+            syncBackupBuffers();
+        });
+
+        window.addEventListener("DOMContentLoaded", async () => {
+            await initPersistentCloudStorage();
+            checkAuthSession();
+        });
+
+        window.handleLoginSubmit = handleLoginSubmit;
+        window.handlePublicLogin = handlePublicLogin;
+        window.handleLogout = handleLogout;
+        window.triggerManualSyncNow = triggerManualSyncNow;
+        window.openAddModal = openAddModal;
+        window.openEditModal = openEditModal;
+        window.closeAddModal = closeAddModal;
+        window.toggleHolidayInput = toggleHolidayInput;
+        window.updateLivePreview = updateLivePreview;
+        window.handleSaveRecord = handleSaveRecord;
+        window.deleteRecord = deleteRecord;
+        window.openResetModal = openResetModal;
+        window.closeResetModal = closeResetModal;
+        window.confirmResetData = confirmResetData;
+        window.handleExcelUpload = handleExcelUpload;
+        window.toggleDownloadMenu = toggleDownloadMenu;
+        window.downloadPDFReport = downloadPDFReport;
+        window.downloadExcelReport = downloadExcelReport;
+        window.downloadCSVReport = downloadCSVReport;
+        window.setFilter = setFilter;
+        window.handleCycleChange = handleCycleChange;
+        window.stepCycleSelection = stepCycleSelection;
+        window.selectCycleCard = selectCycleCard;
+    </script>
+</body>
+</html>
