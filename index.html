@@ -56,6 +56,497 @@
             color: #0f172a;
             -webkit-tap-highlight-color: transparent;
         }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        #pdf-report-template {
+            position: fixed;
+            left: -9999px;
+            top: 0;
+            width: 1000px;
+            background: #ffffff;
+            color: #0f172a;
+            padding: 36px;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- LAYAR LOGIN MODERN WAJIB SEBELUM MASUK DASHBOARD -->
+    <section id="login-screen" class="min-h-screen w-full bg-gradient-to-br from-sky-100 via-slate-50 to-indigo-100 flex items-center justify-center px-4 py-10 relative overflow-hidden">
+        <!-- Dekorasi latar lembut -->
+        <div class="pointer-events-none absolute -top-24 -left-24 w-80 h-80 rounded-full bg-sky-300/25 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-blue-400/20 blur-3xl"></div>
+
+        <div class="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white p-7 sm:p-9">
+            <!-- Emblem / Logo Unitama -->
+            <div class="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-100">
+                <div class="inline-flex flex-col select-none">
+                    <div class="flex items-end gap-2">
+                        <svg class="w-14 h-10 shrink-0" viewBox="0 0 92 68" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Simbol Logo PT Unitama Sari Mas">
+                            <path d="M12 14C9 28 11 43 22 49C26 51 30 50 32 46" stroke="#1d3588" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M18 11C15 27 17 42 27 48C31 50 34 49 36 45" stroke="#1d3588" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M24 8C21 26 23 41 32 47C35 49 38 48 40 44" stroke="#1d3588" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M36 41C42 35 50 28 54 10" stroke="#e11d2a" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M38 44C45 38 54 31 59 8" stroke="#e11d2a" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M40 47C48 41 58 34 64 6" stroke="#e11d2a" stroke-width="2.6" stroke-linecap="round"/>
+                            <path d="M34 51C46 53 60 51 67 44C70 41 68 38 62 37" stroke="#cbd5e1" stroke-width="2.2" stroke-linecap="round"/>
+                            <path d="M38 54C50 56 64 53 71 46" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span class="font-sans font-bold text-[24px] leading-none tracking-tight text-[#e11d2a] pb-0.5">unitama</span>
+                    </div>
+                    <span class="text-[10px] font-extrabold tracking-[0.04em] text-[#1d3588] uppercase mt-1 pl-0.5">PT. UNITAMA SARI MAS</span>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 text-white flex items-center justify-center shadow-lg shadow-sky-500/25 shrink-0">
+                    <i data-lucide="droplets" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <!-- Judul & Subjudul -->
+            <div class="mb-6">
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200/80 px-2.5 py-0.5 rounded-full">
+                    Portal Utilitas Air
+                </span>
+                <h1 class="font-display text-2xl sm:text-[26px] font-extrabold text-slate-900 tracking-tight leading-snug mt-2">
+                    Monitoring Air PAM
+                </h1>
+                <p class="text-xs text-slate-500 mt-1">
+                    Masuk menggunakan kredensial GA Department untuk mengelola data meteran
+                </p>
+            </div>
+
+            <!-- Form Login -->
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label for="login-nik" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">NIK</label>
+                    <div class="relative">
+                        <input
+                            type="text"
+                            id="login-nik"
+                            required
+                            autocomplete="username"
+                            placeholder="Masukkan NIK pegawai"
+                            class="w-full px-4 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-slate-50/80 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+                    <div class="relative">
+                        <input
+                            type="password"
+                            id="login-password"
+                            required
+                            autocomplete="current-password"
+                            placeholder="Masukkan password"
+                            class="w-full pl-4 pr-16 py-3 text-sm font-medium text-slate-900 placeholder:text-slate-400 bg-slate-50/80 focus:bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition"
+                        >
+                        <button
+                            type="button"
+                            onclick="toggleLoginPasswordVisibility()"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-sky-600 px-2 py-1 rounded-lg transition cursor-pointer"
+                        >
+                            <span id="toggle-pass-text">Lihat</span>
+                        </button>
+                    </div>
+                </div>
+
+                <p id="login-error-msg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+
+                <button
+                    type="submit"
+                    class="w-full mt-2 py-3.5 px-5 bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 active:scale-[0.99] text-white font-display font-bold text-sm sm:text-base rounded-xl shadow-lg shadow-blue-700/25 transition cursor-pointer"
+                >
+                    Masuk ke Dashboard
+                </button>
+            </form>
+
+            <!-- Opsi Masuk Akun Publik (Lihat Saja / Read-Only) -->
+            <div class="mt-5 pt-5 border-t border-slate-100">
+                <button
+                    type="button"
+                    onclick="handlePublicLogin()"
+                    class="w-full py-3 px-4 bg-slate-100/90 hover:bg-slate-200/80 active:scale-[0.99] text-slate-700 font-semibold text-xs sm:text-sm rounded-xl border border-slate-200 flex items-center justify-center gap-2 transition cursor-pointer"
+                >
+                    <i data-lucide="eye" class="w-4 h-4 text-sky-600"></i>
+                    <span>Masuk sebagai Publik (Lihat Saja)</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- WRAPPER APLIKASI UTAMA -->
+    <div id="app-wrapper" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Navigation & Header Info Pelanggan -->
+    <header class="bg-gradient-to-r from-pam-900 via-pam-800 to-teal-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                
+                <!-- Brand & Info Unit -->
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="bg-white/15 backdrop-blur-md p-3 rounded-2xl border border-white/20 shrink-0 shadow-inner">
+                        <i data-lucide="droplets" class="w-7 h-7 text-sky-300"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider bg-sky-500/30 text-sky-100 px-2.5 py-0.5 rounded-full border border-sky-300/30">
+                                Monitoring Utilitas Air
+                            </span>
+                            <span id="cloud-sync-pill" class="text-[11px] font-semibold bg-emerald-400/20 text-emerald-100 px-2.5 py-0.5 rounded-full border border-emerald-300/30">
+                                Single App · Penyimpanan Permanen Aktif
+                            </span>
+                            <span id="header-period-badge" class="text-xs text-sky-200 font-medium">
+                                Periode: 26 Okt – 26 Nov 2026
+                            </span>
+                        </div>
+                        <h1 id="display-company" class="font-display text-lg sm:text-2xl font-bold tracking-tight text-white mt-0.5">
+                            PT. Unitama Sari Mas
+                        </h1>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-sky-100/90 mt-1">
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-300"></i>
+                                Area: <strong id="display-location" class="font-semibold text-white">Parkiran Mobil</strong>
+                            </span>
+                            <span class="hidden sm:inline text-sky-400">•</span>
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="hash" class="w-3.5 h-3.5 text-sky-300"></i>
+                                No. Pelanggan: <strong id="display-customer-id" class="font-mono font-semibold text-white">000106692</strong>
+                            </span>
+                            <span class="hidden sm:inline text-sky-400">•</span>
+                            <span class="flex items-center gap-1.5">
+                                <i data-lucide="gauge" class="w-3.5 h-3.5 text-sky-300"></i>
+                                Batas Normal: <strong id="display-max-limit" class="font-semibold text-amber-300">3.50 m³/hari</strong>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                    <span id="public-readonly-badge" class="hidden inline-flex items-center gap-1.5 bg-amber-400/20 text-amber-100 border border-amber-300/40 font-semibold text-xs px-3 py-2 rounded-xl">
+                        <i data-lucide="eye" class="w-3.5 h-3.5 text-amber-300"></i>
+                        <span>Mode Publik (Lihat Saja)</span>
+                    </span>
+
+                    <button id="btn-add-meter" onclick="openAddModal()" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>Catat Meteran</span>
+                    </button>
+
+                    <!-- Dropdown Unduh Laporan -->
+                    <div class="relative flex-1 sm:flex-none" id="download-dropdown-wrapper">
+                        <button onclick="toggleDownloadMenu()" class="w-full inline-flex items-center justify-center gap-2 bg-white text-pam-900 hover:bg-sky-50 active:scale-[0.99] font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                            <i data-lucide="download" class="w-4 h-4 text-pam-700"></i>
+                            <span>Unduh Laporan</span>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500"></i>
+                        </button>
+                        
+                        <div id="download-menu" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200/80 py-2 z-40 text-slate-800">
+                            <div class="px-3.5 py-1.5 border-b border-slate-100">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pilih Format Laporan</p>
+                            </div>
+                            <button onclick="downloadPDFReport()" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-start gap-3 transition cursor-pointer">
+                                <div class="p-2 bg-rose-100 text-rose-600 rounded-lg shrink-0 mt-0.5">
+                                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">Laporan PDF Lengkap</p>
+                                    <p class="text-xs text-slate-500">Data tabel & grafik visual</p>
+                                </div>
+                            </button>
+                            <button onclick="downloadExcelReport()" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-start gap-3 transition cursor-pointer">
+                                <div class="p-2 bg-emerald-100 text-emerald-600 rounded-lg shrink-0 mt-0.5">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">Rekap Excel (.xlsx)</p>
+                                    <p class="text-xs text-slate-500">Format spreadsheet terstruktur</p>
+                                </div>
+                            </button>
+                            <button onclick="downloadCSVReport()" class="w-full text-left px-4 py-2.5 hover:bg-sky-50 flex items-start gap-3 transition cursor-pointer">
+                                <div class="p-2 bg-sky-100 text-sky-600 rounded-lg shrink-0 mt-0.5">
+                                    <i data-lucide="table" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">Data Mentah (.csv)</p>
+                                    <p class="text-xs text-slate-500">Untuk olah data sistem lain</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Upload Excel -->
+                    <label id="btn-upload-excel" for="excel-upload-input" class="inline-flex items-center justify-center gap-2 bg-white/15 hover:bg-white/25 text-white border border-white/25 font-medium text-xs sm:text-sm px-3.5 py-2.5 rounded-xl transition cursor-pointer" title="Unggah file Excel PAM (.xlsx)">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">Unggah Excel</span>
+                    </label>
+                    <input type="file" id="excel-upload-input" accept=".xlsx,.xls" class="hidden" onchange="handleExcelUpload(event)">
+
+                    <!-- Tombol Reset Data Asli -->
+                    <button id="btn-reset-data" onclick="openResetModal()" class="inline-flex items-center justify-center p-2.5 bg-white/10 hover:bg-white/20 text-sky-100 border border-white/20 rounded-xl transition cursor-pointer" title="Reset ke Data Excel Asli">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Tombol Keluar / Logout -->
+                    <button onclick="handleLogout()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-rose-500/20 hover:bg-rose-500/35 text-rose-100 border border-rose-300/30 font-semibold text-xs sm:text-sm rounded-xl transition cursor-pointer" title="Keluar dari Aplikasi">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span id="btn-logout-label" class="hidden sm:inline">Keluar</span>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Bilah Status Sistem Penyimpanan Otomatis -->
+        <div id="web-quick-status" class="bg-white border border-slate-200/80 rounded-2xl px-4 py-3 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs text-slate-600">
+            <div class="flex items-center gap-2.5">
+                <span id="autosave-pulse-dot" class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 font-bold shrink-0">
+                    <i data-lucide="cloud-check" class="w-3.5 h-3.5"></i>
+                </span>
+                <div>
+                    <span class="font-semibold text-slate-800">Sistem Penyimpanan Otomatis Aktif</span>
+                    <span class="hidden md:inline text-slate-500"> — Setiap perubahan langsung tersimpan otomatis ke Cloud & penyimpanan browser tanpa perlu simpan manual.</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+                <span id="web-last-updated" class="font-mono text-[11px] text-emerald-700 font-semibold bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 rounded-lg">Menghubungkan penyimpanan otomatis...</span>
+                <button type="button" onclick="triggerManualSyncNow()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 border border-slate-200 transition cursor-pointer" title="Sinkronkan ulang sekarang">
+                    <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+                    <span>Sinkron</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Selector Periode Siklus 26 - 26 -->
+        <section class="bg-white border border-slate-200/80 rounded-2xl p-4 sm:px-5 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3">
+                <div class="p-2 bg-sky-50 text-sky-700 rounded-xl shrink-0">
+                    <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs sm:text-sm font-bold text-slate-900">Filter Periode Siklus Tagihan (26 – 26)</span>
+                        <span id="active-cycle-range-pill" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">
+                            26 Okt – 26 Nov 2026
+                        </span>
+                    </div>
+                    <p id="active-cycle-subtitle" class="text-xs text-slate-500 mt-0.5">
+                        Total pemakaian, rata-rata harian, estimasi tagihan progresif, grafik & log otomatis mengikuti siklus terpilih.
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 w-full md:w-auto">
+                <button type="button" onclick="stepCycleSelection(-1)" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Periode Sebelumnya">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <select id="cycle-period-select" onchange="handleCycleChange(this.value)" class="flex-1 md:min-w-[250px] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none cursor-pointer">
+                </select>
+                <button type="button" onclick="stepCycleSelection(1)" class="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 transition cursor-pointer" title="Periode Berikutnya">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Banner Peringatan Over Limit (> 3.50 m3) -->
+        <div id="leak-alert-banner" class="hidden bg-rose-50 border-l-4 border-rose-500 rounded-2xl p-4 shadow-sm flex items-start gap-3.5">
+            <div class="p-2 bg-rose-100 text-rose-600 rounded-xl shrink-0">
+                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+            <div class="flex-1">
+                <h3 class="text-sm font-bold text-rose-900">Peringatan Pemakaian Over Limit (&gt; 3.50 m³/hari)</h3>
+                <p id="leak-alert-text" class="text-xs sm:text-sm text-rose-700 mt-0.5">
+                    Terdapat pencatatan pemakaian harian yang melampaui batas normal 3.50 m³/hari. Segera periksa instalasi pipa area Parkiran Mobil.
+                </p>
+            </div>
+        </div>
+
+        <!-- 4 Kartu Ringkasan KPI -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Pemakaian Air</span>
+                    <div class="p-2.5 bg-sky-50 text-sky-600 rounded-xl">
+                        <i data-lucide="waves" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <h2 id="kpi-total-usage" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">23.70 m³</h2>
+                    <span id="kpi-total-liters" class="text-xs font-medium text-slate-500">(2.370 selisih)</span>
+                </div>
+                <p id="kpi-active-days" class="text-xs text-slate-500 mt-2 flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-sky-500"></span>
+                    Akumulasi dari 8 hari aktif pencatatan
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rata-Rata Harian</span>
+                    <div class="p-2.5 bg-teal-50 text-teal-600 rounded-xl">
+                        <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <h2 id="kpi-avg-usage" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">2.96 m³</h2>
+                    <span class="text-xs font-medium text-slate-500">/ hari aktif</span>
+                </div>
+                <div class="mt-2">
+                    <div class="flex justify-between text-[11px] font-medium mb-1">
+                        <span class="text-slate-500">Rasio vs Batas 3.50 m³</span>
+                        <span id="kpi-avg-pct" class="text-teal-700 font-semibold">84.6%</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                        <div id="kpi-avg-bar" class="bg-teal-500 h-1.5 rounded-full transition-all duration-500" style="width: 84.6%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Estimasi Tagihan PAM</span>
+                    <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+                        <i data-lucide="wallet" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-baseline gap-2">
+                    <h2 id="kpi-total-cost" class="font-display text-2xl sm:text-3xl font-extrabold text-indigo-950">Rp 379.550</h2>
+                </div>
+                <p id="kpi-tier-summary" class="text-xs text-slate-500 mt-2 flex items-center gap-1.5">
+                    <span class="inline-block w-2 h-2 rounded-full bg-indigo-500"></span>
+                    Tarif Progresif 3 Golongan (Tier 1–3)
+                </p>
+            </div>
+
+            <div id="kpi-status-card" class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 hover:shadow-md transition">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Status Batas (3.50 m³)</span>
+                    <div id="kpi-status-icon-wrap" class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i id="kpi-status-icon" data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 flex items-center gap-2">
+                    <h2 id="kpi-status-title" class="font-display text-2xl sm:text-2xl font-extrabold text-emerald-700">Normal</h2>
+                </div>
+                <p id="kpi-status-desc" class="text-xs text-slate-600 mt-2">
+                    Stand akhir: <strong class="font-mono text-slate-800" id="kpi-last-stand">416.019</strong> • Pemakaian &le; 3.50 m³
+                </p>
+            </div>
+        </section>
+
+        <!-- Bagian Visualisasi Grafik -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="font-display text-base sm:text-lg font-bold text-slate-900">Tren Pemakaian Air Harian (m³)</h3>
+                        <p class="text-xs text-slate-500">Under/sama dengan 3.50 m³ = Normal | Di atas 3.50 m³ = Over Limit</p>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs">
+                        <span class="inline-flex items-center gap-1.5 text-slate-600">
+                            <span class="w-3 h-3 rounded-sm bg-sky-500"></span> Normal
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-slate-600">
+                            <span class="w-3 h-3 rounded-sm bg-rose-500"></span> Over Limit
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 text-slate-600">
+                            <span class="w-3 h-0.5 bg-amber-500 border-t-2 border-dashed border-amber-500"></span> Batas 3.50 m³
+                        </span>
+                    </div>
+                </div>
+                <div class="relative w-full h-64 sm:h-72">
+                    <canvas id="dailyUsageChart"></canvas>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col">
+                <div class="mb-4">
+                    <h3 class="font-display text-base sm:text-lg font-bold text-slate-900">Komposisi Biaya Tarif Progresif</h3>
+                    <p class="text-xs text-slate-500">Distribusi tagihan berdasarkan 3 lapisan blok konsumsi air</p>
+                </div>
+                <div class="relative w-full h-52 sm:h-56 flex items-center justify-center">
+                    <canvas id="costBreakdownChart"></canvas>
+                </div>
+                <div id="tier-legend-cards" class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-100 text-center"></div>
+            </div>
+
+            <div class="lg
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pemantauan PAM - PT. Unitama Sari Mas</title>
+    
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Chart.js untuk Grafik Interaktif -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <!-- SheetJS (xlsx) untuk Baca & Unduh Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <!-- html2canvas & jsPDF untuk Unduh Laporan PDF Data + Grafik -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        pam: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f4f7fa;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
         /* Custom scrollbar untuk tabel responsif */
         ::-webkit-scrollbar {
             width: 6px;
